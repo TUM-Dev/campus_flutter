@@ -306,6 +306,7 @@ class _MapWidgetState extends ConsumerState<MapWidget> {
             iconPadding: 0.0,
             symbolSortKey: ['get', 'zIndex'],
             textField: ['get', 'title'],
+            textFont: ['Roboto Regular'],
             textOffset: [0.0, -3.0],
             textColor: '#000000',
             textHaloColor: '#FFFFFF',
