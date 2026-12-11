@@ -24,6 +24,7 @@ const Map<String, String> tumOnlineEntries = {
   "gruppe": "gruppen",
   "nebenstelle": "telefon_nebenstellen",
   "card": "cards",
+  "einrichtung": "einrichtungen",
 };
 
 /// Convenience wrapper: decode TUM Online XML using all production mappings.

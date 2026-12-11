@@ -21,8 +21,11 @@ class Cache {
   Cache({required this.cacheDatabase, StudentCardCacheCipher? cardCipher})
     : _cardCipher = cardCipher ?? StudentCardCacheCipher();
 
-  static bool _isStudentCard(String key) =>
-      key.contains('/wbservicesbasic.tumCard');
+  /// Digital ID cards: encrypted at rest because they contain a photo.
+  static bool _isIdCard(String key) => [
+    '/wbservicesbasic.tumCard:',
+    '/wbservicesbasic.tumCardEmployee:',
+  ].any(key.contains);
 
   void add(String body, String key) {
     final today = DateTime.now();
@@ -32,7 +35,7 @@ class Cache {
     unawaited(
       _write(() async {
         if (generation != _generation) return;
-        final storedBody = _isStudentCard(key)
+        final storedBody = _isIdCard(key)
             ? await _cardCipher.encrypt(body, key)
             : body;
         if (generation != _generation) return;
@@ -61,7 +64,7 @@ class Cache {
           .getSingleOrNull();
       if (entry == null) return null;
       if (entry.validUntil.isAfter(DateTime.now())) {
-        if (!_isStudentCard(key)) return entry;
+        if (!_isIdCard(key)) return entry;
         try {
           return entry.copyWith(
             body: await _cardCipher.decrypt(entry.body, key),

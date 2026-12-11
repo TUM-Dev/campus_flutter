@@ -47,6 +47,17 @@ void main() {
     },
   );
 
+  test('staff card data is encrypted on disk too', () async {
+    const staffKey =
+        'https://campus.tum.de/tumonline/wbservicesbasic.tumCardEmployee:a';
+    cache.add(body, staffKey);
+    expect((await cache.get(staffKey))?.body, body);
+    final stored =
+        (await database.select(database.cacheEntry).get()).single.body;
+    expect(stored, startsWith('card-aes-gcm-v1:'));
+    expect(stored, isNot(contains('private-photo')));
+  });
+
   test('tampered ciphertext is evicted instead of displayed', () async {
     cache.add(body, key);
     await cache.get(key);

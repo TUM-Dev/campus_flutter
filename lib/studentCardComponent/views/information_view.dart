@@ -2,6 +2,7 @@ import 'package:campus_flutter/base/extensions/base_64_decode_image_data.dart';
 import 'package:campus_flutter/base/util/card_with_padding.dart';
 import 'package:campus_flutter/base/util/string_parser.dart';
 import 'package:campus_flutter/studentCardComponent/model/student_card.dart';
+import 'package:campus_flutter/studentCardComponent/views/card_title_view.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:campus_flutter/studentCardComponent/views/student_card_validity_badge.dart';
@@ -17,7 +18,7 @@ class InformationView extends StatelessWidget {
       child: Column(
         children: [
           const Padding(padding: EdgeInsets.symmetric(vertical: 5.0)),
-          _titleLogo(context),
+          CardTitleView(title: context.tr("digitalStudentCard")),
           const Padding(padding: EdgeInsets.symmetric(vertical: 10.0)),
           Row(
             crossAxisAlignment: CrossAxisAlignment.center,
@@ -67,41 +68,6 @@ class InformationView extends StatelessWidget {
     );
   }
 
-  Widget _titleLogo(BuildContext context) {
-    return Row(
-      children: [
-        Expanded(
-          flex: 1, // 1/3 of the width
-          child: Center(
-            child: Padding(
-              padding: const EdgeInsets.only(right: 10.0),
-              child: _tumLogo(context),
-            ),
-          ),
-        ),
-        Expanded(
-          flex: 2, // 2/3 of the width
-          child: Center(child: _title(context)),
-        ),
-      ],
-    );
-  }
-
-  Widget _tumLogo(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
-    return Padding(
-      padding: const EdgeInsets.all(0.0),
-      child: Image.asset(
-        isDark
-            ? 'assets/images/logos/tum-logo-white.png'
-            : 'assets/images/logos/tum-logo-blue.png',
-        fit: BoxFit.contain,
-        height: 25,
-      ),
-    );
-  }
-
   Widget _profileImage() {
     return Expanded(
       child: ClipRRect(
@@ -110,14 +76,6 @@ class InformationView extends StatelessWidget {
           image: Image.memory(base64DecodeImageData(studentCard.image)).image,
         ),
       ),
-    );
-  }
-
-  Widget _title(BuildContext context) {
-    return Text(
-      context.tr("digitalStudentCard"),
-      style: Theme.of(context).textTheme.titleLarge
-          ?.apply(color: Theme.of(context).colorScheme.onSurface),
     );
   }
 

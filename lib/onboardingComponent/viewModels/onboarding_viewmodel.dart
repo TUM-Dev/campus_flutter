@@ -20,6 +20,7 @@ import 'package:campus_flutter/placesComponent/viewModels/cafeterias_viewmodel.d
 import 'package:campus_flutter/placesComponent/viewModels/study_rooms_viewmodel.dart';
 import 'package:campus_flutter/base/services/user_preferences_service.dart';
 import 'package:campus_flutter/settingsComponent/viewModels/settings_viewmodel.dart';
+import 'package:campus_flutter/studentCardComponent/viewModel/employee_card_viewmodel.dart';
 import 'package:campus_flutter/studentCardComponent/viewModel/student_card_viewmodel.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:material_ui/material_ui.dart';
@@ -114,6 +115,7 @@ class OnboardingViewModel {
     getIt<OnboardingService>().setOnboarded();
     getIt<RouterService>().setOnboarded();
     ref.read(studentCardViewModel).fetch(false);
+    ref.read(employeeCardViewModel).fetch(false);
     context.go(home);
   }
 
@@ -135,6 +137,7 @@ class OnboardingViewModel {
     ref.invalidate(profileViewModel);
     ref.invalidate(personDetailsViewModel);
     ref.invalidate(studentCardViewModel);
+    ref.invalidate(employeeCardViewModel);
     await getIt<RestClient>().clearCache();
     await _storage.delete(key: "token");
     credentials.add(Credentials.none);
