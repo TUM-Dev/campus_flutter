@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<cards>
+<card type="employee">
+<status>ok</status>
+<name>Erika Musterfrau</name>
+<tum_kennung>ab12cde</tum_kennung>
+<einrichtungen>
+<einrichtung>Lehrstuhl für A &amp; B</einrichtung>
+<einrichtung>TUM School</einrichtung>
+</einrichtungen>
+<gueltig_bis isnull="true"></gueltig_bis>
+<bibliothekskennung>ab12cde@mytum.de</bibliothekskennung>
+<foto type="image/jpeg;base64">
+/9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j/
+/9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j/
+/9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j/
+/9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j/
+/9j//9j//9j//9j//9j//9j//9j//9j//9j/
+/9j//9j//9j//9j//9j//9j//9j/
+/9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j/
+/9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j/
+
+/9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j/
+/9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j/
+/9j//9j/
+/9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j/
+/9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j/
+/9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j/
+/9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j/
+
+/9j//9j//9
+j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j/
+/9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j/
+/9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j/
+/9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j/
+/9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9
+j//9j//9j//9j//9j/
+/9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j/
+
+/9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j/
+/9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j/
+/9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j/
+/9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j/
+/9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j//9j/
+/9j//9j//9j//9j/
+</foto>
+</card>
+</cards>

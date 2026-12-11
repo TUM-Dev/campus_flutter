@@ -8,7 +8,7 @@ import 'package:campus_flutter/homeComponent/view/widget/widget_screen.dart';
 import 'package:campus_flutter/main.dart';
 import 'package:campus_flutter/onboardingComponent/viewModels/onboarding_viewmodel.dart';
 import 'package:campus_flutter/searchComponent/viewModels/search_viewmodel.dart';
-import 'package:campus_flutter/studentCardComponent/views/student_card_view.dart';
+import 'package:campus_flutter/studentCardComponent/views/id_cards_view.dart';
 import 'package:campus_flutter/base/extensions/context.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:material_ui/material_ui.dart';
@@ -188,7 +188,7 @@ class NavigationService {
           return SizedBox(
             height: MediaQuery.of(context).size.height,
             width: MediaQuery.of(context).size.width,
-            child: const StudentCardView(),
+            child: const IdCardsView(),
           );
         },
       );
