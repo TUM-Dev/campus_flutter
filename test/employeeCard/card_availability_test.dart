@@ -7,13 +7,13 @@ CardsLayout layout({
   bool studentFailed = false,
   bool? employee = false,
   bool employeeFailed = false,
-  bool isStaffPerson = false,
+  bool mayBeStaff = false,
 }) => resolveCardsLayout(
   hasStudentCard: student,
   studentFailed: studentFailed,
   hasEmployeeCard: employee,
   employeeFailed: employeeFailed,
-  isStaffPerson: isStaffPerson,
+  mayBeStaff: mayBeStaff,
 );
 
 void main() {
@@ -39,13 +39,13 @@ void main() {
         layout(student: true, employee: null, employeeFailed: true),
         CardsLayout.student,
       );
-      // Not positively staff, so no new error screen.
+      // Not staff, so no new error screen.
       expect(layout(employee: null, employeeFailed: true), CardsLayout.none);
     });
 
     test('errors are shown when there is no card to show instead', () {
       expect(
-        layout(employee: null, employeeFailed: true, isStaffPerson: true),
+        layout(employee: null, employeeFailed: true, mayBeStaff: true),
         CardsLayout.employeeError,
       );
       expect(

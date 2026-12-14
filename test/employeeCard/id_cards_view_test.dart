@@ -262,7 +262,6 @@ void main() {
   for (final (personId, who) in [
     ('5*A', 'a student'),
     ('6*A', 'an external person'),
-    (null, 'an unknown person'),
   ]) {
     testWidgets('no student card and a failing staff lookup: $who', (
       tester,
@@ -283,13 +282,37 @@ void main() {
     });
   }
 
-  testWidgets('staff see why their card could not be loaded', (tester) async {
+  for (final (personId, who) in [
+    ('3*A', 'staff'),
+    (null, 'somebody without a profile'),
+  ]) {
+    testWidgets('$who see why the card could not be loaded', (tester) async {
+      await _pump(
+        tester,
+        students: _Students(<StudentCard>[]),
+        employees: _Employees(Exception('offline')),
+        personId: personId,
+      );
+
+      expect(find.byType(ErrorHandlingRouter), findsOneWidget);
+      await dispose(tester);
+    });
+  }
+
+  testWidgets('a failed study card does not hide the staff card', (
+    tester,
+  ) async {
     await _pump(
       tester,
-      students: _Students(<StudentCard>[]),
-      employees: _Employees(Exception('offline')),
-      personId: '3*A',
+      students: _Students(Exception('offline')),
+      employees: _Employees([_staff()]),
     );
+
+    expect(find.byType(EmployeeInformationView), findsOneWidget);
+    expect(find.byType(ErrorHandlingRouter), findsNothing);
+
+    await tester.tap(find.text('Studium'));
+    await tester.pump(const Duration(milliseconds: 500));
 
     expect(find.byType(ErrorHandlingRouter), findsOneWidget);
     await dispose(tester);

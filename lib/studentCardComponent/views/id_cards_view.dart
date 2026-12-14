@@ -31,7 +31,8 @@ class IdCardsView extends ConsumerStatefulWidget {
 }
 
 class _IdCardsViewState extends ConsumerState<IdCardsView> {
-  _CardTab _tab = _CardTab.studies;
+  /// The tab the user picked, `null` before the first tap.
+  _CardTab? _selectedTab;
 
   @override
   void initState() {
@@ -68,17 +69,21 @@ class _IdCardsViewState extends ConsumerState<IdCardsView> {
       studentFailed: student.hasError,
       hasEmployeeCard: employee.data == null ? null : employeeCard != null,
       employeeFailed: employee.hasError,
-      isStaffPerson: _hasPersonGroup("3"),
+      mayBeStaff: _obfuscatedId == null || _hasPersonGroup("3"),
     );
 
+    // A failed study card must not be what staff see first.
+    final tab =
+        _selectedTab ??
+        (student.hasError ? _CardTab.employment : _CardTab.studies);
     final showsEmployee =
         layout == CardsLayout.employee ||
-        (layout == CardsLayout.both && _tab == _CardTab.employment);
+        (layout == CardsLayout.both && tab == _CardTab.employment);
 
     return Column(
       children: [
         _header(context, showsEmployee),
-        if (layout == CardsLayout.both) _switch(context),
+        if (layout == CardsLayout.both) _switch(context, tab),
         Expanded(
           child: switch (layout) {
             CardsLayout.loading => const DelayedLoadingIndicator(
@@ -118,13 +123,10 @@ class _IdCardsViewState extends ConsumerState<IdCardsView> {
   /// Not Profile.personGroup, which asserts that the ID is present and well
   /// formed.
   bool _hasPersonGroup(String group) =>
-      ref
-          .read(profileViewModel)
-          .profile
-          .valueOrNull
-          ?.obfuscatedID
-          ?.startsWith("$group*") ??
-      false;
+      _obfuscatedId?.startsWith("$group*") ?? false;
+
+  String? get _obfuscatedId =>
+      ref.read(profileViewModel).profile.valueOrNull?.obfuscatedID;
 
   Widget _scrollable(Widget child) => SingleChildScrollView(
     padding: EdgeInsets.only(bottom: context.padding),
@@ -159,7 +161,7 @@ class _IdCardsViewState extends ConsumerState<IdCardsView> {
     );
   }
 
-  Widget _switch(BuildContext context) {
+  Widget _switch(BuildContext context, _CardTab tab) {
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: context.padding),
       child: SizedBox(
@@ -176,9 +178,9 @@ class _IdCardsViewState extends ConsumerState<IdCardsView> {
               label: Text(context.tr("cardEmployment")),
             ),
           ],
-          selected: {_tab},
+          selected: {tab},
           onSelectionChanged: (selection) =>
-              setState(() => _tab = selection.single),
+              setState(() => _selectedTab = selection.single),
         ),
       ),
     );

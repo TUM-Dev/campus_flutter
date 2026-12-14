@@ -39,10 +39,10 @@ CardsLayout resolveCardsLayout({
   required bool? hasEmployeeCard,
   required bool employeeFailed,
 
-  /// TUMonline's person group "3". Only for these users is a failing staff
-  /// lookup shown as an error. Everybody else, including anyone who cannot be
-  /// identified, keeps what the app showed before there were staff cards.
-  required bool isStaffPerson,
+  /// TUMonline's person group "3", or not known because the profile could not
+  /// be loaded. Only then is a failing staff lookup shown as an error. Known
+  /// students and external users keep what the app showed before.
+  required bool mayBeStaff,
 }) {
   final student = hasStudentCard == true && !studentFailed;
   final employee = hasEmployeeCard == true && !employeeFailed;
@@ -57,6 +57,6 @@ CardsLayout resolveCardsLayout({
     return CardsLayout.loading;
   }
   if (studentFailed) return CardsLayout.studentError;
-  if (employeeFailed && isStaffPerson) return CardsLayout.employeeError;
+  if (employeeFailed && mayBeStaff) return CardsLayout.employeeError;
   return CardsLayout.none;
 }
