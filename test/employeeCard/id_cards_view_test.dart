@@ -61,12 +61,21 @@ class _Employees extends EmployeeCardViewModel {
   }
 }
 
+/// Without an ID the profile could not be loaded, unless it is still [pending].
 class _Profiles extends ProfileViewModel {
-  _Profiles(String? obfuscatedId) {
-    profile.add(
-      obfuscatedId == null ? null : Profile(obfuscatedID: obfuscatedId),
-    );
+  _Profiles(String? obfuscatedId, {bool pending = false}) {
+    if (obfuscatedId != null) {
+      load(obfuscatedId);
+    } else if (!pending) {
+      profile.addError(Exception('offline'));
+    }
   }
+
+  void load(String obfuscatedId) =>
+      profile.add(Profile(obfuscatedID: obfuscatedId));
+
+  @override
+  Future<void> fetch(bool forcedRefresh) async {}
 }
 
 // A 1x1 PNG.
@@ -108,6 +117,7 @@ Future<void> _pump(
   Size size = const Size(390, 844),
   double textScale = 1,
   String? personId,
+  _Profiles? profiles,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -119,7 +129,7 @@ Future<void> _pump(
       overrides: [
         studentCardViewModel.overrideWithValue(students),
         employeeCardViewModel.overrideWithValue(employees),
-        profileViewModel.overrideWith((ref) => _Profiles(personId)),
+        profileViewModel.overrideWith((ref) => profiles ?? _Profiles(personId)),
       ],
       child: EasyLocalization(
         supportedLocales: [Locale(language)],
@@ -298,6 +308,30 @@ void main() {
       await dispose(tester);
     });
   }
+
+  testWidgets('waits for the profile before deciding who is asking', (
+    tester,
+  ) async {
+    final profiles = _Profiles(null, pending: true);
+    await _pump(
+      tester,
+      students: _Students(<StudentCard>[]),
+      employees: _Employees(Exception('not deployed')),
+      profiles: profiles,
+    );
+
+    expect(find.byType(ErrorHandlingRouter), findsNothing);
+    expect(find.text('Kein Ausweis verfügbar'), findsNothing);
+
+    profiles.load('5*A');
+    for (var i = 0; i < 3; i++) {
+      await tester.pump(const Duration(milliseconds: 200));
+    }
+
+    expect(find.byType(ErrorHandlingRouter), findsNothing);
+    expect(find.textContaining('Studierendenausweis'), findsOneWidget);
+    await dispose(tester);
+  });
 
   testWidgets('a failed study card does not hide the staff card', (
     tester,

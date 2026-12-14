@@ -50,7 +50,10 @@ CardsLayout resolveCardsLayout({
   if (student && employee) return CardsLayout.both;
   if (student) return CardsLayout.student;
   if (employee) {
-    return studentFailed ? CardsLayout.both : CardsLayout.employee;
+    if (studentFailed) return CardsLayout.both;
+    // Somebody with both cards must not see the staff card first and then jump
+    // to the study tab.
+    return hasStudentCard == null ? CardsLayout.loading : CardsLayout.employee;
   }
   if ((hasStudentCard == null && !studentFailed) ||
       (hasEmployeeCard == null && !employeeFailed)) {

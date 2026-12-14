@@ -34,6 +34,10 @@ void main() {
       expect(layout(student: null), CardsLayout.loading);
     });
 
+    test('the staff card waits for the study card', () {
+      expect(layout(student: null, employee: true), CardsLayout.loading);
+    });
+
     test('a failing staff lookup does not disturb students', () {
       expect(
         layout(student: true, employee: null, employeeFailed: true),

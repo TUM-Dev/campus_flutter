@@ -40,6 +40,8 @@ class _IdCardsViewState extends ConsumerState<IdCardsView> {
     // Reloads a card that is older than the cache allows.
     ref.read(studentCardViewModel).fetch(false);
     ref.read(employeeCardViewModel).fetch(false);
+    // The app bar opens this sheet, possibly before the profile is there.
+    ref.read(profileViewModel).fetch(false);
   }
 
   void _refresh() {
@@ -53,7 +55,15 @@ class _IdCardsViewState extends ConsumerState<IdCardsView> {
       stream: ref.watch(studentCardViewModel).studentCard,
       builder: (context, student) => StreamBuilder(
         stream: ref.watch(employeeCardViewModel).employeeCard,
-        builder: (context, employee) => _content(context, student, employee),
+        builder: (context, employee) => StreamBuilder(
+          stream: ref.watch(profileViewModel).profile,
+          builder: (context, profile) => _content(
+            context,
+            student,
+            employee,
+            profilePending: profile.data == null && !profile.hasError,
+          ),
+        ),
       ),
     );
   }
@@ -61,16 +71,23 @@ class _IdCardsViewState extends ConsumerState<IdCardsView> {
   Widget _content(
     BuildContext context,
     AsyncSnapshot<List<StudentCard>?> student,
-    AsyncSnapshot<List<EmployeeCard>?> employee,
-  ) {
+    AsyncSnapshot<List<EmployeeCard>?> employee, {
+    required bool profilePending,
+  }) {
     final employeeCard = visibleEmployeeCard(employee.data);
-    final layout = resolveCardsLayout(
+    var layout = resolveCardsLayout(
       hasStudentCard: student.data?.isNotEmpty,
       studentFailed: student.hasError,
       hasEmployeeCard: employee.data == null ? null : employeeCard != null,
       employeeFailed: employee.hasError,
       mayBeStaff: _obfuscatedId == null || _hasPersonGroup("3"),
     );
+
+    // What is shown without any card depends on who is asking.
+    if (profilePending &&
+        (layout == CardsLayout.none || layout == CardsLayout.employeeError)) {
+      layout = CardsLayout.loading;
+    }
 
     // A failed study card must not be what staff see first.
     final tab =
