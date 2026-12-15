@@ -1,11 +1,10 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:campus_flutter/base/extensions/string_capitalize.dart';
 import 'package:campus_flutter/base/util/string_parser.dart';
 import 'package:campus_flutter/base/networking/apis/tumdev/campus_backend.pbgrpc.dart';
-import 'package:campus_flutter/base/routing/routes.dart';
+import 'package:campus_flutter/campusComponent/view/news/news_links.dart';
+import 'package:campus_flutter/campusComponent/view/news/news_thumbnail.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 class NewsCardView extends ConsumerWidget {
   const NewsCardView({
@@ -21,22 +20,10 @@ class NewsCardView extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final imageUrl = news.imageUrl.toString().contains('src_1.png')
-        ? news.link.toString()
-        : news.imageUrl.toString();
     final content = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Expanded(
-          child: CachedNetworkImage(
-            imageUrl: imageUrl,
-            fadeOutDuration: Duration.zero,
-            fadeInDuration: Duration.zero,
-            placeholder: (context, _) => _placeholder(),
-            errorWidget: (context, _, _) => _placeholder(),
-            fit: BoxFit.cover,
-          ),
-        ),
+        Expanded(child: NewsThumbnail(news: news)),
         Padding(
           padding: const EdgeInsets.all(12),
           child: Column(
@@ -71,18 +58,7 @@ class NewsCardView extends ConsumerWidget {
       clipBehavior: Clip.antiAlias,
       child: isCarousel
           ? content
-          : InkWell(
-              onTap: imageUrl.isEmpty
-                  ? null
-                  : () => context.push(networkImage, extra: (imageUrl, null)),
-              child: content,
-            ),
+          : InkWell(onTap: news.openAction(ref), child: content),
     );
   }
-
-  Widget _placeholder() => Image.asset(
-    'assets/images/placeholders/news_placeholder.png',
-    fit: BoxFit.cover,
-    width: double.infinity,
-  );
 }
