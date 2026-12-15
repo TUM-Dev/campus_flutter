@@ -4,15 +4,20 @@ import 'dart:ui' as ui;
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
+import 'package:campus_flutter/base/enums/search_type.dart';
 import 'package:campus_flutter/base/networking/apis/tumdev/campus_backend.pb.dart';
 import 'package:campus_flutter/base/routing/routes.dart';
 import 'package:campus_flutter/base/theme/light_theme.dart';
 import 'package:campus_flutter/base/theme/dark_theme.dart';
 import 'package:campus_flutter/campusComponent/screen/campus_screen.dart';
+import 'package:campus_flutter/campusComponent/view/news/news_card_view.dart';
 import 'package:campus_flutter/campusComponent/view/news/news_widget_view.dart';
 import 'package:campus_flutter/campusComponent/viewmodel/news_viewmodel.dart';
 import 'package:campus_flutter/campusComponent/viewmodel/movies_viewmodel.dart';
 import 'package:campus_flutter/campusComponent/viewmodel/student_club_viewmodel.dart';
+import 'package:campus_flutter/searchComponent/viewModels/search_viewmodel.dart';
+import 'package:campus_flutter/searchComponent/viewModels/searchableViewModels/news_search_viewmodel.dart';
+import 'package:campus_flutter/searchComponent/views/resultViews/news_search_result_view.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
@@ -106,6 +111,7 @@ void main() {
     newsModel.news.add([
       News(
         title: 'A new semester on campus',
+        link: 'https://example.test/semester?lang=en',
         imageUrl: 'https://example.test/first.png',
         sourceTitle: 'TUM',
       ),
@@ -247,6 +253,100 @@ void main() {
       },
     );
   }
+
+  const launcher = MethodChannel('plugins.flutter.io/url_launcher');
+  List<String> captureLaunches(WidgetTester tester) {
+    final urls = <String>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(launcher, (
+      call,
+    ) async {
+      urls.add(call.arguments['url'] as String);
+      return true;
+    });
+    return urls;
+  }
+
+  testWidgets('the news carousel opens the article instead of its thumbnail', (
+    tester,
+  ) async {
+    final urls = captureLaunches(tester);
+    await pumpCampus(tester, child: const NewsWidgetView());
+    await tester.tapAt(tester.getCenter(find.text('A new semester on campus')));
+    await tester.pumpAndSettle();
+    expect(urls, ['https://example.test/semester?lang=en']);
+  });
+
+  testWidgets('news cards open articles without a thumbnail', (tester) async {
+    final urls = captureLaunches(tester);
+    await pumpCampus(
+      tester,
+      child: NewsCardView(
+        news: News(title: 'Campus event', link: 'https://example.test/event'),
+        width: 0,
+      ),
+    );
+    await tester.tap(find.text('Campus event'));
+    await tester.pumpAndSettle();
+    expect(urls, ['https://example.test/event']);
+  });
+
+  testWidgets('news search opens the source and never loads it as an image', (
+    tester,
+  ) async {
+    final urls = captureLaunches(tester);
+    final model = NewsSearchViewModel();
+    addTearDown(model.searchResults.close);
+    model.searchResults.add([
+      NewsSearch(
+        News(
+          title: 'Search result',
+          link: ' https://example.test/announcement ',
+          imageUrl: 'https://example.test/src_1.png',
+        ),
+      ),
+    ]);
+    await pumpCampus(
+      tester,
+      child: ProviderScope(
+        overrides: [newsSearchViewModel.overrideWithValue(model)],
+        child: NewsSearchResultView(
+          searchVM: searchViewModel(SearchType.general),
+        ),
+      ),
+    );
+    expect(find.byType(CachedNetworkImage), findsNothing);
+    await tester.tap(find.text('Search result'));
+    await tester.pumpAndSettle();
+    expect(urls, ['https://example.test/announcement']);
+  });
+
+  testWidgets('news poster links open in the full-screen viewer', (
+    tester,
+  ) async {
+    const poster = 'https://example.test/poster.JPEG?id=12';
+    final urls = captureLaunches(tester);
+    await pumpCampus(
+      tester,
+      child: NewsCardView(
+        news: News(
+          title: 'Campus poster',
+          link: poster,
+          imageUrl: 'https://example.test/src_1.png',
+        ),
+        width: 0,
+      ),
+    );
+    expect(
+      tester
+          .widget<CachedNetworkImage>(find.byType(CachedNetworkImage))
+          .imageUrl,
+      poster,
+    );
+    await tester.tap(find.text('Campus poster'));
+    await tester.pumpAndSettle();
+    expect(urls, isEmpty);
+    expect(find.textContaining(poster), findsOneWidget);
+  });
 
   testWidgets('news opens the deduplicated card that was selected', (
     tester,
