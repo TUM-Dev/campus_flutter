@@ -40,6 +40,7 @@ class RestClient {
               "gruppe": "gruppen",
               "nebenstelle": "telefon_nebenstellen",
               "card": "cards",
+              "einrichtung": "einrichtungen",
             },
           );
         } else {

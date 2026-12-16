@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:lottie/lottie.dart';
 
 /// Date validity is a local display check, not proof of authenticity.
-class StudentCardValidityBadge extends StatefulWidget {
+class StudentCardValidityBadge extends StatelessWidget {
   const StudentCardValidityBadge({
     super.key,
     required this.studentCard,
@@ -19,11 +19,29 @@ class StudentCardValidityBadge extends StatefulWidget {
   final DateTime Function() now;
 
   @override
-  State<StudentCardValidityBadge> createState() =>
-      _StudentCardValidityBadgeState();
+  Widget build(BuildContext context) =>
+      CardValidityBadge(validityAt: studentCard.validityAt, now: now);
 }
 
-class _StudentCardValidityBadgeState extends State<StudentCardValidityBadge>
+/// The animated "VALID" badge shared by the digital ID cards. The movement
+/// tells a live card apart from a screenshot.
+class CardValidityBadge extends StatefulWidget {
+  const CardValidityBadge({
+    super.key,
+    required this.validityAt,
+    this.now = DateTime.now,
+  });
+
+  final StudentCardValidity Function(DateTime now) validityAt;
+
+  /// Allows expiry transitions to be checked without changing the device clock.
+  final DateTime Function() now;
+
+  @override
+  State<CardValidityBadge> createState() => _CardValidityBadgeState();
+}
+
+class _CardValidityBadgeState extends State<CardValidityBadge>
     with WidgetsBindingObserver {
   Timer? _timer;
 
@@ -60,7 +78,7 @@ class _StudentCardValidityBadgeState extends State<StudentCardValidityBadge>
 
   @override
   Widget build(BuildContext context) {
-    final validity = widget.studentCard.validityAt(widget.now());
+    final validity = widget.validityAt(widget.now());
     if (validity == StudentCardValidity.current) {
       return SizedBox(
         height: 40,

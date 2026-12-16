@@ -16,7 +16,7 @@ StudentCard _$StudentCardFromJson(Map<String, dynamic> json) => StudentCard(
   chipID: json['chip_id_prime'] as String,
   semester: json['semester'] as String,
   validFrom: DateTime.parse(json['gueltig_ab'] as String),
-  validUntil: DateTime.parse(json['gueltig_bis'] as String),
+  validUntil: parseLastValidDay(json['gueltig_bis'] as String),
   studies:
       (json['studium'] as List<dynamic>?)
           ?.map((e) => Subject.fromJson(e as Map<String, dynamic>))

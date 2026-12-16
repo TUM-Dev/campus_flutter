@@ -46,6 +46,8 @@ class TumOnlineApi extends Api {
         return "wbservicesbasic.absNoten";
       case TumOnlineEndpointTumCard _:
         return "wbservicesbasic.tumCard";
+      case TumOnlineEndpointEmployeeCard _:
+        return "wbservicesbasic.tumCardEmployee";
       case TumOnlineEndpointEventCreate _:
         return "wbservicesbasic.terminCreate";
       case TumOnlineEndpointEventDelete _:
@@ -84,6 +86,7 @@ class TumOnlineApi extends Api {
       case TumOnlineEndpointLectureDetails _:
       case TumOnlineEndpointIdentify _:
       case TumOnlineEndpointTumCard _:
+      case TumOnlineEndpointEmployeeCard _:
       case TumOnlineEndpointAverageGrades _:
       case TumOnlineEndpointEventCreate _:
       case TumOnlineEndpointEventDelete _:

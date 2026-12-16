@@ -2,6 +2,14 @@ import 'package:json_annotation/json_annotation.dart';
 
 part 'student_card.g.dart';
 
+/// Parses the last day of a validity period. A date without a time means the
+/// card is valid until the end of that day, not until it starts.
+DateTime parseLastValidDay(String value) {
+  final parsed = DateTime.parse(value);
+  if (value.trim().length > 10) return parsed;
+  return DateTime(parsed.year, parsed.month, parsed.day, 23, 59, 59, 999);
+}
+
 @JsonSerializable()
 class StudentCard {
   @JsonKey(name: "obfuscated_id")
@@ -29,7 +37,7 @@ class StudentCard {
   @JsonKey(name: "gueltig_ab")
   final DateTime validFrom;
 
-  @JsonKey(name: "gueltig_bis")
+  @JsonKey(name: "gueltig_bis", fromJson: parseLastValidDay)
   final DateTime validUntil;
 
   @JsonKey(name: "studium", defaultValue: [])

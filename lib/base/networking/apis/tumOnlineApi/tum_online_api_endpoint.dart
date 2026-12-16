@@ -72,6 +72,8 @@ class TumOnlineEndpointSecretUpload extends TumOnlineEndpoint {}
 
 class TumOnlineEndpointTumCard extends TumOnlineEndpoint {}
 
+class TumOnlineEndpointEmployeeCard extends TumOnlineEndpoint {}
+
 class TumOnlineEndpointProfileImage extends TumOnlineEndpoint {
   final String personGroup;
   final String id;
