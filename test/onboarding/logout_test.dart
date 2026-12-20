@@ -1,6 +1,12 @@
+import 'dart:convert';
+
+import 'package:campus_flutter/base/enums/campus.dart';
 import 'package:campus_flutter/base/enums/credentials.dart';
 import 'package:campus_flutter/base/networking/base/rest_client.dart';
 import 'package:campus_flutter/base/networking/protocols/api.dart';
+import 'package:campus_flutter/base/services/user_preferences_service.dart';
+import 'package:campus_flutter/homeComponent/model/departures_preference.dart';
+import 'package:campus_flutter/homeComponent/service/departure_widget.dart';
 import 'package:campus_flutter/main.dart';
 import 'package:campus_flutter/onboardingComponent/viewModels/onboarding_viewmodel.dart';
 import 'package:flutter/services.dart';
@@ -9,6 +15,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class _NoLocation extends GeolocatorPlatform {
   @override
@@ -18,10 +25,10 @@ class _NoLocation extends GeolocatorPlatform {
 }
 
 class _LogoutModel extends OnboardingViewModel {
-  bool preferencesReset = false;
-
   @override
-  Future<void> resetPreferences(WidgetRef ref) async => preferencesReset = true;
+  Future<void> resetPreferences(WidgetRef ref) async {
+    getIt<UserPreferencesService>().resetAll();
+  }
 }
 
 class _Client implements RestClient {
@@ -44,7 +51,20 @@ void main() {
   String? failingMethod;
   late GeolocatorPlatform originalLocation;
 
-  setUp(() {
+  late SharedPreferences preferences;
+  const campus = Campus.garching;
+  final station = campus.allStations.last;
+
+  setUp(() async {
+    SharedPreferences.setMockInitialValues({
+      'departuresPreferences': jsonEncode(
+        DeparturesPreference(preferences: {campus: station}),
+      ),
+    });
+    preferences = await SharedPreferences.getInstance();
+    getIt.registerSingleton<UserPreferencesService>(
+      UserPreferencesService(preferences),
+    );
     originalLocation = GeolocatorPlatform.instance;
     GeolocatorPlatform.instance = _NoLocation();
     FlutterSecureStorage.setMockInitialValues({'token': 'signed-in'});
@@ -79,7 +99,7 @@ void main() {
     expect(await storage.read(key: 'token'), isNull);
     expect(Api.tumToken, isEmpty);
     expect(model.credentials.value, Credentials.none);
-    expect(model.preferencesReset, isTrue);
+    expect(preferences.containsKey('departuresPreferences'), isFalse);
     expect(client.cacheCleared, isTrue);
   }
 
@@ -101,6 +121,10 @@ void main() {
   testWidgets('logout clears widget data and updates the registered provider', (
     tester,
   ) async {
+    expect(
+      readDepartureStations().preferences[campus]?.apiName,
+      station.apiName,
+    );
     await model.logout(await mountRef(tester));
     await expectSignedOut();
     final writes = calls
@@ -114,6 +138,9 @@ void main() {
       'updateWidget',
     ]);
     expect(writes[0].arguments['id'], 'departureStations');
+    final stations = jsonDecode(writes[0].arguments['data'] as String);
+    final defaultId = campus.defaultStation.apiName;
+    expect(stations['choices'][defaultId], defaultId);
     expect(writes[1].arguments['ios'], 'DeparturesWidget');
     expect(
       writes[1].arguments['android'],

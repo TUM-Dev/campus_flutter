@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:campus_flutter/base/enums/campus.dart';
+import 'package:campus_flutter/base/enums/user_preference.dart';
 import 'package:campus_flutter/base/services/location_service.dart';
 import 'package:campus_flutter/base/services/user_preferences_service.dart';
 import 'package:campus_flutter/homeComponent/model/departures_preference.dart';
@@ -9,14 +10,12 @@ import 'package:flutter/foundation.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:home_widget/home_widget.dart';
 
-const departureStationsKey = 'departuresPreferences';
-
 DeparturesPreference readDepartureStations() {
   try {
-    final data = getIt<UserPreferencesService>().sharedPreferences.getString(
-      departureStationsKey,
+    final data = getIt<UserPreferencesService>().load(
+      UserPreference.departuresPreferences,
     );
-    if (data != null) return DeparturesPreference.fromJson(jsonDecode(data));
+    if (data is String) return DeparturesPreference.fromJson(jsonDecode(data));
   } catch (_) {
     // A malformed entry falls back to the campus station.
   }

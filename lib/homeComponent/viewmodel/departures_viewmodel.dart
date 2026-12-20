@@ -102,8 +102,8 @@ class DeparturesViewModel {
     } else {
       preferences.preferences[campus] = station;
     }
-    getIt<UserPreferencesService>().sharedPreferences.setString(
-      departureStationsKey,
+    getIt<UserPreferencesService>().save(
+      UserPreference.departuresPreferences,
       jsonEncode(preferences.toJson()),
     );
     unawaited(syncDepartureWidget());
