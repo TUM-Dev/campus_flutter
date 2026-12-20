@@ -1,0 +1,48 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:ignore="HardcodedText"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@drawable/departures_background"
+    android:paddingHorizontal="14dp"
+    android:paddingBottom="10dp">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical">
+        <TextView
+            android:text="Forschungszentrum ▾"
+            style="@style/DepartureStation" />
+        <TextView
+            android:text="08:42 ↻"
+            style="@style/DepartureRefresh" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="28dp"
+        android:gravity="center_vertical">
+        <TextView style="@style/DepartureLine" android:text="U6" />
+        <TextView style="@style/DepartureDestination" android:text="Klinikum Großhadern" />
+        <TextView style="@style/DepartureTime" android:text="08:45" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="28dp"
+        android:gravity="center_vertical">
+        <TextView style="@style/DepartureLine" android:text="292" />
+        <TextView style="@style/DepartureDestination" android:text="Oberschleißheim" />
+        <TextView style="@style/DepartureTime" android:text="08:51" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="28dp"
+        android:gravity="center_vertical">
+        <TextView style="@style/DepartureLine" android:text="X98" />
+        <TextView style="@style/DepartureDestination" android:text="Allianz Arena" />
+        <TextView style="@style/DepartureTime" android:text="08:56" />
+    </LinearLayout>
+</LinearLayout>

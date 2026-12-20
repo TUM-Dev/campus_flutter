@@ -2,6 +2,8 @@
     android:configure="de.tum.in.tumcampus.widgets.departures.StationPicker"
     android:description="@string/departures_description"
     android:initialLayout="@layout/departures_widget"
+    android:previewImage="@drawable/departures_preview"
+    android:previewLayout="@layout/departures_preview"
     android:minWidth="250dp"
     android:minHeight="140dp"
     android:targetCellWidth="4"

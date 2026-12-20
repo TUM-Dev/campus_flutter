@@ -3,6 +3,7 @@ package de.tum.`in`.tumcampus.widgets.departures
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.widget.RemoteViews
@@ -12,6 +13,7 @@ import androidx.work.PeriodicWorkRequest
 import androidx.work.WorkManager
 import androidx.work.Worker
 import androidx.work.WorkerParameters
+import de.tum.`in`.tumcampus.MainActivity
 import de.tum.`in`.tumcampus.R
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
@@ -19,6 +21,8 @@ import java.util.concurrent.TimeUnit
 
 class DeparturesWidgetProvider : AppWidgetProvider() {
     companion object {
+        private const val ACTION_REFRESH = "de.tum.in.tumcampus.REFRESH_DEPARTURES"
+
         fun schedule(context: Context, id: Int) {
             val request = PeriodicWorkRequest.Builder(DepartureWorker::class.java, 15, TimeUnit.MINUTES)
                 .setInputData(Data.Builder().putInt(AppWidgetManager.EXTRA_APPWIDGET_ID, id).build())
@@ -29,10 +33,20 @@ class DeparturesWidgetProvider : AppWidgetProvider() {
         }
 
         internal fun refreshIntent(context: Context, id: Int): PendingIntent {
-            val intent = Intent(context, RefreshDepartures::class.java)
+            val intent = Intent(context, DeparturesWidgetProvider::class.java)
+                .setAction(ACTION_REFRESH)
                 .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)
-            return PendingIntent.getActivity(context, id, intent, PendingIntent.FLAG_IMMUTABLE)
+            return PendingIntent.getBroadcast(context, id, intent, PendingIntent.FLAG_IMMUTABLE)
         }
+    }
+
+    override fun onReceive(context: Context, intent: Intent) {
+        if (intent.action != ACTION_REFRESH) return super.onReceive(context, intent)
+
+        val id = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)
+        if (id !in context.widgetIds()) return
+        if (!context.preferences().contains(id.toString())) context.updateClosest()
+        schedule(context, id)
     }
 
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
@@ -59,6 +73,9 @@ class DepartureWorker(context: Context, params: WorkerParameters) : Worker(conte
         val now = ZonedDateTime.now(berlin)
         val format = DateTimeFormatter.ofPattern("HH:mm")
         val views = RemoteViews(context.packageName, R.layout.departures_widget)
+        val openApp = Intent.makeMainActivity(ComponentName(context, MainActivity::class.java))
+        views.setOnClickPendingIntent(R.id.departures_widget,
+            PendingIntent.getActivity(context, id, openApp, PendingIntent.FLAG_IMMUTABLE))
         val picker = Intent(context, StationPicker::class.java).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)
         views.setOnClickPendingIntent(R.id.station_name,
             PendingIntent.getActivity(context, id, picker, PendingIntent.FLAG_IMMUTABLE))

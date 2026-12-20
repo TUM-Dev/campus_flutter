@@ -8,6 +8,14 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:geolocator/geolocator.dart';
+
+class _NoLocation extends GeolocatorPlatform {
+  @override
+  Future<Position?> getLastKnownPosition({
+    bool forceLocationManager = false,
+  }) async => null;
+}
 
 class _LogoutModel extends OnboardingViewModel {
   bool preferencesReset = false;
@@ -34,8 +42,11 @@ void main() {
   late _Client client;
   late List<MethodCall> calls;
   String? failingMethod;
+  late GeolocatorPlatform originalLocation;
 
   setUp(() {
+    originalLocation = GeolocatorPlatform.instance;
+    GeolocatorPlatform.instance = _NoLocation();
     FlutterSecureStorage.setMockInitialValues({'token': 'signed-in'});
     Api.tumToken = 'signed-in';
     model = _LogoutModel()..credentials.add(Credentials.tumId);
@@ -49,11 +60,12 @@ void main() {
           if (call.method == failingMethod) {
             throw PlatformException(code: '-3', message: 'Widget unavailable');
           }
-          return true;
+          return call.method == 'getWidgetData' ? null : true;
         });
   });
 
   tearDown(() async {
+    GeolocatorPlatform.instance = originalLocation;
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(channel, null);
     model.tumIdController.dispose();
@@ -96,11 +108,19 @@ void main() {
         .toList();
     expect(writes.map((call) => call.method), [
       'saveWidgetData',
+      'updateWidget',
+      'saveWidgetData',
       'saveWidgetData',
       'updateWidget',
     ]);
-    expect(writes[0].arguments, {'id': 'calendar', 'data': null});
-    expect(writes[1].arguments, {'id': 'calendar_save', 'data': null});
+    expect(writes[0].arguments['id'], 'departureStations');
+    expect(writes[1].arguments['ios'], 'DeparturesWidget');
+    expect(
+      writes[1].arguments['android'],
+      'widgets.departures.DeparturesWidgetProvider',
+    );
+    expect(writes[2].arguments, {'id': 'calendar', 'data': null});
+    expect(writes[3].arguments, {'id': 'calendar_save', 'data': null});
     expect(
       calls.last.arguments['android'],
       'widgets.calendar.CalendarWidgetProvider',

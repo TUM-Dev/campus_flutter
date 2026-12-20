@@ -50,9 +50,8 @@ internal fun Context.stationFor(id: Int): Station {
         ?: stops.first { it.id == "1000460" }
 }
 
-// Use the same last-known location policy as the app. A foreground tap can
-// update Closest without requesting background location access.
-private fun Activity.updateClosest() {
+// Background refreshes may only have access to the campus last saved by the app.
+internal fun Context.updateClosest() {
     if (checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) return
     val manager = getSystemService(LocationManager::class.java) ?: return
     val location = manager.getProviders(true).mapNotNull { provider ->
@@ -64,18 +63,6 @@ private fun Activity.updateClosest() {
     val data = JSONObject(shared.getString("departureStations", null) ?: "{}")
     data.put("closest", nearest.id)
     shared.edit().putString("departureStations", data.toString()).apply()
-}
-
-class RefreshDepartures : Activity() {
-    override fun onResume() {
-        super.onResume()
-        val widgetId = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, -1)
-        if (widgetId in widgetIds()) {
-            if (!preferences().contains(widgetId.toString())) updateClosest()
-            DeparturesWidgetProvider.schedule(this, widgetId)
-        }
-        finish()
-    }
 }
 
 class StationPicker : Activity() {

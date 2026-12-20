@@ -52,13 +52,9 @@
         </receiver>
 
         <activity
-            android:name=".widgets.departures.RefreshDepartures"
-            android:exported="false"
-            android:excludeFromRecents="true"
-            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
-
-        <activity
             android:name=".widgets.departures.StationPicker"
+            android:taskAffinity=""
+            android:excludeFromRecents="true"
             android:exported="true"
             android:theme="@android:style/Theme.Material.Light.Dialog.Alert">
             <intent-filter>

@@ -3,7 +3,7 @@
     "id": "91000095",
     "name": "Technische Universität",
     "lat": 48.14887567648079,
-    "lon": 11.568029074814328,
+    "lon": 11.56802907481432,
     "url": "https://efa.mvv-muenchen.de/ng/XML_DM_REQUEST?outputFormat=JSON&language=en&stateless=1&coordOutputFormat=WGS84&type_dm=stop&name_dm=91000095&useRealtime=1&itOptionsActive=1&ptOptionsActive=1&limit=20&mergeDep=1&useAllStops=1&mode=direct"
   },
   {
@@ -20,14 +20,14 @@
     "id": "91000350",
     "name": "Olympiazentrum",
     "lat": 48.17957305879896,
-    "lon": 11.546601863009668,
+    "lon": 11.54660186300967,
     "url": "https://efa.mvv-muenchen.de/ng/XML_DM_REQUEST?outputFormat=JSON&language=en&stateless=1&coordOutputFormat=WGS84&type_dm=stop&name_dm=91000350&useRealtime=1&itOptionsActive=1&ptOptionsActive=1&limit=20&mergeDep=1&useAllStops=1&mode=direct"
   },
   {
     "id": "91000580",
     "name": "Max-Weber-Platz",
     "lat": 48.13760759635786,
-    "lon": 11.60083902677729,
+    "lon": 11.600839026777294,
     "url": "https://efa.mvv-muenchen.de/ng/XML_DM_REQUEST?outputFormat=JSON&language=en&stateless=1&coordOutputFormat=WGS84&type_dm=stop&name_dm=91000580&useRealtime=1&itOptionsActive=1&ptOptionsActive=1&limit=20&mergeDep=1&useAllStops=1&mode=direct"
   },
   {
@@ -39,7 +39,7 @@
     "id": "91001540",
     "name": "Klinikum Großhadern",
     "lat": 48.1116433849602,
-    "lon": 11.47027262422505,
+    "lon": 11.47027262422506,
     "url": "https://efa.mvv-muenchen.de/ng/XML_DM_REQUEST?outputFormat=JSON&language=en&stateless=1&coordOutputFormat=WGS84&type_dm=stop&name_dm=91001540&useRealtime=1&itOptionsActive=1&ptOptionsActive=1&limit=20&mergeDep=1&useAllStops=1&mode=direct"
   },
   {
@@ -56,7 +56,7 @@
     "id": "1000460",
     "name": "Forschungszentrum",
     "lat": 48.26513710129958,
-    "lon": 11.671590834492283,
+    "lon": 11.671590834492292,
     "url": "https://efa.mvv-muenchen.de/ng/XML_DM_REQUEST?outputFormat=JSON&language=en&stateless=1&coordOutputFormat=WGS84&type_dm=stop&name_dm=1000460&useRealtime=1&itOptionsActive=1&ptOptionsActive=1&limit=20&mergeDep=1&useAllStops=1&mode=direct"
   },
   {
@@ -68,7 +68,7 @@
     "id": "1002911",
     "name": "Freising, Weihenstephan",
     "lat": 48.39549985559942,
-    "lon": 11.727904526510946,
+    "lon": 11.72790452651094,
     "url": "https://efa.mvv-muenchen.de/ng/XML_DM_REQUEST?outputFormat=JSON&language=en&stateless=1&coordOutputFormat=WGS84&type_dm=stop&name_dm=1002911&useRealtime=1&itOptionsActive=1&ptOptionsActive=1&limit=20&mergeDep=1&useAllStops=1&mode=direct"
   },
   {
@@ -85,14 +85,14 @@
     "id": "1002389",
     "name": "Taufkirchen, Lilienthalstr.",
     "lat": 48.05465656040613,
-    "lon": 11.653499097414645,
+    "lon": 11.653499097414652,
     "url": "https://efa.mvv-muenchen.de/ng/XML_DM_REQUEST?outputFormat=JSON&language=en&stateless=1&coordOutputFormat=WGS84&type_dm=stop&name_dm=1002389&useRealtime=1&itOptionsActive=1&ptOptionsActive=1&limit=20&mergeDep=1&useAllStops=1&mode=direct"
   },
   {
     "id": "5400008",
     "name": "Europaplatz/Bildungscampus West",
     "lat": 49.1487,
-    "lon": 9.21414,
+    "lon": 9.214139999999986,
     "url": "https://www.efa-bw.de/nvbw/XML_DM_REQUEST?outputFormat=JSON&language=en&stateless=1&coordOutputFormat=WGS84&type_dm=stop&name_dm=5400008&useRealtime=1&itOptionsActive=1&ptOptionsActive=1&limit=20&mergeDep=1&useAllStops=1&mode=direct"
   },
   {

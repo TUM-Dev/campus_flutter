@@ -4,24 +4,11 @@
     android:gravity="center_vertical">
     <TextView
         android:id="@+id/trip_line"
-        android:layout_width="wrap_content"
-        android:minWidth="42dp"
-        android:layout_height="wrap_content"
-        android:textStyle="bold"
-        android:textColor="#8BD5FF" />
+        style="@style/DepartureLine" />
     <TextView
         android:id="@+id/trip_destination"
-        android:layout_width="0dp"
-        android:layout_weight="1"
-        android:layout_height="wrap_content"
-        android:singleLine="true"
-        android:ellipsize="end"
-        android:textColor="#FFFFFF" />
+        style="@style/DepartureDestination" />
     <TextView
         android:id="@+id/trip_time"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:paddingStart="6dp"
-        android:textStyle="bold"
-        android:textColor="#FFFFFF" />
+        style="@style/DepartureTime" />
 </LinearLayout>
