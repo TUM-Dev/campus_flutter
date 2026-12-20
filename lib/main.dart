@@ -20,6 +20,7 @@ import 'package:campus_flutter/base/theme/legacy_package_support.dart';
 import 'package:campus_flutter/calendarComponent/services/calendar_preference_service.dart';
 import 'package:campus_flutter/calendarComponent/services/calendar_sync_service.dart';
 import 'package:campus_flutter/calendarComponent/services/calendar_view_service.dart';
+import 'package:campus_flutter/homeComponent/service/departure_widget.dart';
 import 'package:campus_flutter/onboardingComponent/services/onboarding_service.dart';
 import 'package:campus_flutter/navigation_service.dart';
 import 'package:campus_flutter/placesComponent/services/map_theme_service.dart';
@@ -135,7 +136,8 @@ Future<void> _initializeServices() async {
 
 Future<bool> _initializeHomeWidgets() async {
   try {
-    HomeWidget.setAppGroupId("group.de.tum.tca-widget");
+    await HomeWidget.setAppGroupId("group.de.tum.tca-widget");
+    unawaited(syncDepartureWidget());
     return await HomeWidget.initiallyLaunchedFromHomeWidget() != null;
   } catch (_) {
     return false;
@@ -158,6 +160,7 @@ class CampusApp extends ConsumerStatefulWidget {
 
 class _CampusAppState extends ConsumerState<CampusApp> {
   late QuickActions quickActions;
+  late final AppLifecycleListener _widgetLifecycle;
   StreamSubscription<Uri>? _geoLinkSubscription;
   RemoteConfigMessageService? _remoteConfigMessageService;
 
@@ -166,6 +169,7 @@ class _CampusAppState extends ConsumerState<CampusApp> {
     getIt.registerSingleton<RouterService>(RouterService(ref));
     firebaseCallback();
     quickActionsCallback();
+    _widgetLifecycle = AppLifecycleListener(onResume: syncDepartureWidget);
     homeWidgetLaunchCallback();
     homeWidgetCallback();
     _geoLinkSubscription = widget.incomingLinks?.listen(
@@ -191,6 +195,7 @@ class _CampusAppState extends ConsumerState<CampusApp> {
 
   @override
   void dispose() {
+    _widgetLifecycle.dispose();
     unawaited(_geoLinkSubscription?.cancel());
     unawaited(_remoteConfigMessageService?.dispose());
     super.dispose();

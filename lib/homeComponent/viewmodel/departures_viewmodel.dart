@@ -5,9 +5,8 @@ import 'package:campus_flutter/base/enums/campus.dart';
 import 'package:campus_flutter/base/enums/user_preference.dart';
 import 'package:campus_flutter/base/providers/default_campus_provider.dart';
 import 'package:campus_flutter/base/util/icon_text.dart';
-import 'package:campus_flutter/base/services/location_service.dart';
+import 'package:campus_flutter/homeComponent/service/departure_widget.dart';
 import 'package:campus_flutter/homeComponent/model/departure.dart';
-import 'package:campus_flutter/homeComponent/model/departures_preference.dart';
 import 'package:campus_flutter/homeComponent/model/mvv_response.dart';
 import 'package:campus_flutter/homeComponent/model/station.dart';
 import 'package:campus_flutter/homeComponent/service/departures_service.dart';
@@ -15,7 +14,6 @@ import 'package:campus_flutter/main.dart';
 import 'package:campus_flutter/base/services/user_preferences_service.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:geolocator/geolocator.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:material_ui/material_ui.dart';
@@ -42,8 +40,6 @@ class DeparturesViewModel {
   final BehaviorSubject<Station?> selectedStation = BehaviorSubject.seeded(
     null,
   );
-
-  static const _stationsKey = 'departuresPreferences';
 
   Campus? _defaultCampus;
   int _campusRequest = 0;
@@ -85,56 +81,32 @@ class DeparturesViewModel {
       return;
     }
 
-    final location = await LocationService.getLastKnown();
-    if (request != _campusRequest) return;
-    if (location == null) {
-      _selectCampus(Campus.garching);
-      return;
-    }
-    double distance(Campus campus) => Geolocator.distanceBetween(
-      campus.location.latitude,
-      campus.location.longitude,
-      location.latitude,
-      location.longitude,
-    );
-    _selectCampus(
-      Campus.values.reduce((a, b) => distance(a) < distance(b) ? a : b),
-    );
+    final closest = await closestDepartureCampus();
+    if (request == _campusRequest) _selectCampus(closest);
   }
 
   void _selectCampus(Campus campus) {
     if (campus == widgetCampus.value) return;
     widgetCampus.add(campus);
     final station =
-        _readStations().preferences[campus] ?? campus.defaultStation;
+        readDepartureStations().preferences[campus] ?? campus.defaultStation;
     _selectStation(station);
-  }
-
-  DeparturesPreference _readStations() {
-    try {
-      final data = getIt<UserPreferencesService>().sharedPreferences.getString(
-        _stationsKey,
-      );
-      if (data != null) return DeparturesPreference.fromJson(jsonDecode(data));
-    } catch (_) {
-      // A malformed entry falls back to the campus station.
-    }
-    return DeparturesPreference(preferences: {});
   }
 
   void setSelectedStation(Station? station) {
     final campus = widgetCampus.value;
     if (campus == null) return;
-    final preferences = _readStations();
+    final preferences = readDepartureStations();
     if (station == null) {
       preferences.preferences.remove(campus);
     } else {
       preferences.preferences[campus] = station;
     }
     getIt<UserPreferencesService>().sharedPreferences.setString(
-      _stationsKey,
+      departureStationsKey,
       jsonEncode(preferences.toJson()),
     );
+    unawaited(syncDepartureWidget());
     _selectStation(station ?? campus.defaultStation);
   }
 

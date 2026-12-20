@@ -11,6 +11,7 @@ plugins {
 
 android {
     namespace = "de.tum.in.tumcampus"
+    sourceSets["main"].assets.srcDir("../../widget-data")
     compileSdk = 37
     ndkVersion = "28.2.13676358"
 
@@ -72,5 +73,6 @@ flutter {
 }
 
 dependencies {
+    implementation("androidx.work:work-runtime:2.10.1")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.13.0")
 }

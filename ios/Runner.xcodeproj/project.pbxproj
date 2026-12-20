@@ -19,7 +19,9 @@
 		28C6B8982B6AEB8500DD5E9A /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 28A24B522B68F784007DF939 /* SwiftUI.framework */; };
 		28C6B89B2B6AEB8500DD5E9A /* CalendarWidgetBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28C6B89A2B6AEB8500DD5E9A /* CalendarWidgetBundle.swift */; };
 		28C6B89D2B6AEB8500DD5E9A /* CalendarWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28C6B89C2B6AEB8500DD5E9A /* CalendarWidget.swift */; };
+		DFEED89D2B6AEB8500DD5E9A /* DeparturesWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = DFEED89C2B6AEB8500DD5E9A /* DeparturesWidget.swift */; };
 		28C6B89F2B6AEB8700DD5E9A /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 28C6B89E2B6AEB8700DD5E9A /* Assets.xcassets */; };
+		DFEED89F2B6AEB8700DD5E9A /* stations.json in Resources */ = {isa = PBXBuildFile; fileRef = DFEED89E2B6AEB8700DD5E9A /* stations.json */; };
 		28C6B8A32B6AEB8700DD5E9A /* CalendarWidgetExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 28C6B8962B6AEB8500DD5E9A /* CalendarWidgetExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		28C6B8AB2B6AF13100DD5E9A /* CalendarEntry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28C6B8A92B6AEDEC00DD5E9A /* CalendarEntry.swift */; };
 		28CAF3FA2B6CF54100C1F412 /* CalendarEventType.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28CAF3F92B6CF54100C1F412 /* CalendarEventType.swift */; };
@@ -83,7 +85,9 @@
 		28C6B8962B6AEB8500DD5E9A /* CalendarWidgetExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = CalendarWidgetExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		28C6B89A2B6AEB8500DD5E9A /* CalendarWidgetBundle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarWidgetBundle.swift; sourceTree = "<group>"; };
 		28C6B89C2B6AEB8500DD5E9A /* CalendarWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarWidget.swift; sourceTree = "<group>"; };
+		DFEED89C2B6AEB8500DD5E9A /* DeparturesWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeparturesWidget.swift; sourceTree = "<group>"; };
 		28C6B89E2B6AEB8700DD5E9A /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		DFEED89E2B6AEB8700DD5E9A /* stations.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "../../widget-data/stations.json"; sourceTree = "<group>"; };
 		28C6B8A02B6AEB8700DD5E9A /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		28C6B8A82B6AEB9300DD5E9A /* CalendarWidgetExtension.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = CalendarWidgetExtension.entitlements; sourceTree = "<group>"; };
 		28C6B8A92B6AEDEC00DD5E9A /* CalendarEntry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarEntry.swift; sourceTree = "<group>"; };
@@ -131,6 +135,7 @@
 			children = (
 				28C6B89A2B6AEB8500DD5E9A /* CalendarWidgetBundle.swift */,
 				28C6B89C2B6AEB8500DD5E9A /* CalendarWidget.swift */,
+				DFEED89C2B6AEB8500DD5E9A /* DeparturesWidget.swift */,
 				28C6B8A92B6AEDEC00DD5E9A /* CalendarEntry.swift */,
 				2862C8462B6C205600EF5825 /* CalendarWidgetEntry.swift */,
 				28CAF3F92B6CF54100C1F412 /* CalendarEventType.swift */,
@@ -139,6 +144,7 @@
 				28ECAB092BBD8C7D008A3F17 /* ColorExtension.swift */,
 				2844DDE42B964BAE00E20EDA /* DateExtension.swift */,
 				28C6B89E2B6AEB8700DD5E9A /* Assets.xcassets */,
+				DFEED89E2B6AEB8700DD5E9A /* stations.json */,
 				28C6B8A02B6AEB8700DD5E9A /* Info.plist */,
 			);
 			path = CalendarWidget;
@@ -301,6 +307,7 @@
 			files = (
 				2844DDE12B9643EF00E20EDA /* Localizable.xcstrings in Resources */,
 				28C6B89F2B6AEB8700DD5E9A /* Assets.xcassets in Resources */,
+				DFEED89F2B6AEB8700DD5E9A /* stations.json in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -387,6 +394,7 @@
 				28CAF3FA2B6CF54100C1F412 /* CalendarEventType.swift in Sources */,
 				28C6B89B2B6AEB8500DD5E9A /* CalendarWidgetBundle.swift in Sources */,
 				28C6B89D2B6AEB8500DD5E9A /* CalendarWidget.swift in Sources */,
+				DFEED89D2B6AEB8500DD5E9A /* DeparturesWidget.swift in Sources */,
 				28C6B8AB2B6AF13100DD5E9A /* CalendarEntry.swift in Sources */,
 				28169AD32B9BBE7200FCCFDC /* CalendarWidgetContent.swift in Sources */,
 			);
