@@ -9,6 +9,7 @@ import 'package:campus_flutter/base/providers/default_campus_provider.dart';
 import 'package:campus_flutter/calendarComponent/services/calendar_preference_service.dart';
 import 'package:campus_flutter/calendarComponent/viewModels/calendar_viewmodel.dart';
 import 'package:campus_flutter/campusComponent/viewmodel/movies_viewmodel.dart';
+import 'package:campus_flutter/homeComponent/service/departure_widget.dart';
 import 'package:campus_flutter/homeComponent/viewmodel/departures_viewmodel.dart';
 import 'package:campus_flutter/onboardingComponent/model/confirm.dart';
 import 'package:campus_flutter/onboardingComponent/model/tum_id.dart';
@@ -139,6 +140,7 @@ class OnboardingViewModel {
     await _storage.delete(key: "token");
     credentials.add(Credentials.none);
     await resetPreferences(ref);
+    await syncDepartureWidget();
 
     try {
       await HomeWidget.saveWidgetData("calendar", null);

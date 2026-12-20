@@ -1,0 +1,9 @@
+<resources>
+    <string name="departures_title">Departures</string>
+    <string name="departures_closest">Closest</string>
+    <string name="departures_empty">No upcoming departures</string>
+    <string name="departures_error">Departures unavailable</string>
+    <string name="departures_station">Station</string>
+    <string name="departures_refresh">Refresh</string>
+    <string name="departures_description">See departures from the closest campus or a station you choose.</string>
+</resources>

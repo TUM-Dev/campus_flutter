@@ -11,7 +11,12 @@ extension LatLngJson on LatLng {
     }
   }
 
-  static LatLng fromJsonString(List<dynamic> json) {
-    return LatLng(json[0], json[1]);
+  static LatLng fromJsonString(Object value) {
+    // Saved stations use a JSON string, but older data can contain a list.
+    final coordinates = (value is String ? jsonDecode(value) : value) as List;
+    return LatLng(
+      (coordinates[0] as num).toDouble(),
+      (coordinates[1] as num).toDouble(),
+    );
   }
 }

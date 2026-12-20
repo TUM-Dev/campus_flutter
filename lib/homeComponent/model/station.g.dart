@@ -11,7 +11,7 @@ Station _$StationFromJson(Map<String, dynamic> json) => Station(
   apiName: json['apiName'] as String,
   location: json['location'] == null
       ? null
-      : LatLngJson.fromJsonString(json['location'] as List),
+      : LatLngJson.fromJsonString(json['location'] as Object),
 );
 
 Map<String, dynamic> _$StationToJson(Station instance) => <String, dynamic>{

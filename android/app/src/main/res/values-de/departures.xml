@@ -1,0 +1,9 @@
+<resources>
+    <string name="departures_title">Abfahrten</string>
+    <string name="departures_closest">Nächstgelegener Campus</string>
+    <string name="departures_empty">Keine bevorstehenden Abfahrten</string>
+    <string name="departures_error">Abfahrten nicht verfügbar</string>
+    <string name="departures_station">Haltestelle</string>
+    <string name="departures_refresh">Aktualisieren</string>
+    <string name="departures_description">Abfahrten am nächstgelegenen Campus oder an einer Haltestelle deiner Wahl.</string>
+</resources>

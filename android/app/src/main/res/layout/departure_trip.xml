@@ -1,0 +1,14 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="28dp"
+    android:gravity="center_vertical">
+    <TextView
+        android:id="@+id/trip_line"
+        style="@style/DepartureLine" />
+    <TextView
+        android:id="@+id/trip_destination"
+        style="@style/DepartureDestination" />
+    <TextView
+        android:id="@+id/trip_time"
+        style="@style/DepartureTime" />
+</LinearLayout>

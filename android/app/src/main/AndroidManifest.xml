@@ -41,6 +41,28 @@
         android:label="Campus">
 
         <receiver
+            android:name=".widgets.departures.DeparturesWidgetProvider"
+            android:label="@string/departures_title"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider"
+                android:resource="@xml/departures_widget_info" />
+        </receiver>
+
+        <activity
+            android:name=".widgets.departures.StationPicker"
+            android:taskAffinity=""
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:theme="@android:style/Theme.Material.Light.Dialog.Alert">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+
+        <receiver
             android:name=".widgets.calendar.CalendarWidgetProvider"
             android:exported="true">
             <intent-filter>

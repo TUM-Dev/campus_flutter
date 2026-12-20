@@ -2,6 +2,7 @@ enum UserPreference {
   defaultCampus(String),
   cafeteria(String),
   departure(int),
+  departuresPreferences(String),
   studyRoom(int),
   cinema(int),
   homeWidgets(List<String>),
