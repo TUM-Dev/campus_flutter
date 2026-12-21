@@ -2,6 +2,7 @@ import 'package:campus_flutter/base/enums/search_category.dart';
 import 'package:campus_flutter/searchComponent/viewModels/search_viewmodel.dart';
 import 'package:campus_flutter/searchComponent/views/resultViews/cafeteria_search_result_view.dart';
 import 'package:campus_flutter/searchComponent/views/resultViews/calendar_search_result_view.dart';
+import 'package:campus_flutter/searchComponent/views/resultViews/event_search_result_view.dart';
 import 'package:campus_flutter/searchComponent/views/resultViews/grade_search_result_view.dart';
 import 'package:campus_flutter/searchComponent/views/resultViews/lecture_search_result_view.dart';
 import 'package:campus_flutter/searchComponent/views/resultViews/movie_search_result_view.dart';
@@ -37,6 +38,8 @@ class SearchResultViewBuilder extends StatelessWidget {
         return MovieSearchResultView(searchVM: searchVM);
       case SearchCategory.news:
         return NewsSearchResultView(searchVM: searchVM);
+      case SearchCategory.events:
+        return EventSearchResultView(searchVM: searchVM);
       case SearchCategory.studentClub:
         return StudentClubSearchResultView(searchVM: searchVM);
       case SearchCategory.studyRoom:

@@ -1,10 +1,14 @@
+import 'package:campus_flutter/base/networking/apis/tumdev/campus_backend.pb.dart';
 import 'package:campus_flutter/calendarComponent/model/calendar_data_source.dart';
 import 'package:campus_flutter/calendarComponent/model/calendar_event.dart';
 import 'package:campus_flutter/calendarComponent/services/calendar_view_service.dart';
 import 'package:campus_flutter/calendarComponent/viewModels/calendar_viewmodel.dart';
 import 'package:campus_flutter/calendarComponent/views/calendar_event_view.dart';
 import 'package:campus_flutter/calendarComponent/views/calendars_view.dart';
+import 'package:campus_flutter/campusComponent/util/campus_language.dart';
+import 'package:campus_flutter/campusComponent/viewmodel/events_viewmodel.dart';
 import 'package:campus_flutter/main.dart';
+import 'package:campus_flutter/settingsComponent/views/settings_view.dart';
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -18,38 +22,54 @@ class CalendarMonthView extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final showCampus = ref.watch(showCampusEventsInCalendar);
+    if (showCampus) {
+      ref
+          .read(eventsViewModel)
+          .fetch(false, language: campusLanguageForContext(context));
+    }
     return Expanded(
       child: StreamBuilder(
         stream: ref.watch(calendarViewModel).events,
-        builder: (context, snapshot) => SfDateRangePickerTheme(
-          data: const SfDateRangePickerThemeData(
-            headerBackgroundColor: Colors.transparent,
-            backgroundColor: Colors.transparent,
-          ),
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              // Keep Syncfusion's default agenda size and leave its scrolling alone.
-              final agendaHeight = constraints.maxHeight / 3;
-              final calendar = _buildCalendar(
-                context,
-                ref,
-                snapshot.data ?? [],
-                agendaHeight,
-              );
-              return Stack(
-                fit: StackFit.expand,
-                children: [
-                  calendar,
-                  Positioned.fill(
-                    top: calendar.headerHeight,
-                    bottom: agendaHeight,
-                    child: _MonthSwipeDetector(controller: calendarController),
-                  ),
-                ],
-              );
-            },
-          ),
-        ),
+        builder: (context, snapshot) {
+          final personalEvents = snapshot.data ?? const <CalendarEvent>[];
+          Widget render(List<Event> campusEvents) => SfDateRangePickerTheme(
+            data: const SfDateRangePickerThemeData(
+              headerBackgroundColor: Colors.transparent,
+              backgroundColor: Colors.transparent,
+            ),
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                // Keep Syncfusion's default agenda size and leave its scrolling alone.
+                final agendaHeight = constraints.maxHeight / 3;
+                final calendar = _buildCalendar(
+                  context,
+                  ref,
+                  personalEvents,
+                  agendaHeight,
+                  campusEvents: campusEvents,
+                );
+                return Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    calendar,
+                    Positioned.fill(
+                      top: calendar.headerHeight,
+                      bottom: agendaHeight,
+                      child: _MonthSwipeDetector(controller: calendarController),
+                    ),
+                  ],
+                );
+              },
+            ),
+          );
+          if (!showCampus) return render(const []);
+          return StreamBuilder<List<Event>?>(
+            stream: ref.watch(eventsViewModel).events,
+            builder: (context, campusSnapshot) =>
+                render(campusSnapshot.data ?? const []),
+          );
+        },
       ),
     );
   }
@@ -58,8 +78,9 @@ class CalendarMonthView extends ConsumerWidget {
     BuildContext context,
     WidgetRef ref,
     List<CalendarEvent> events,
-    double agendaHeight,
-  ) {
+    double agendaHeight, {
+    List<Event> campusEvents = const [],
+  }) {
     return SfCalendar(
       view: CalendarView.month,
       controller: calendarController,
@@ -70,7 +91,12 @@ class CalendarMonthView extends ConsumerWidget {
         agendaItemHeight: 75,
         navigationDirection: MonthNavigationDirection.vertical,
       ),
-      dataSource: MeetingDataSource(events, context, ref),
+      dataSource: MeetingDataSource(
+        events,
+        context,
+        ref,
+        campusEvents: campusEvents,
+      ),
       firstDayOfWeek: 1,
       showDatePickerButton: true,
       showNavigationArrow: true,
@@ -88,14 +114,11 @@ class CalendarMonthView extends ConsumerWidget {
         }
       },
       appointmentTimeTextFormat: "HH:mm",
-      appointmentBuilder: (context, details) {
-        final calendarEvent = details.appointments.first as CalendarEvent;
-        return CalendarEventView(
-          calendarEvent: calendarEvent,
-          bounds: details.bounds,
-          isMonthly: true,
-        );
-      },
+      appointmentBuilder: (context, details) => buildCalendarAppointmentWidget(
+        details.appointments.first,
+        details.bounds,
+        isMonthly: true,
+      ),
     );
   }
 }

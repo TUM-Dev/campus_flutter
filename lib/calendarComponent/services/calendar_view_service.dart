@@ -1,4 +1,5 @@
 import 'package:campus_flutter/base/routing/routes.dart';
+import 'package:campus_flutter/calendarComponent/model/calendar_display_item.dart';
 import 'package:campus_flutter/calendarComponent/model/calendar_event.dart';
 import 'package:campus_flutter/calendarComponent/viewModels/calendar_viewmodel.dart';
 import 'package:material_ui/material_ui.dart';
@@ -46,18 +47,24 @@ class CalendarViewService {
     BuildContext context,
     WidgetRef ref,
   ) {
-    CalendarEvent? calendarEvent;
-    if (details != null) {
-      if (details.targetElement == CalendarElement.appointment &&
-          details.appointments!.isNotEmpty) {
-        calendarEvent = details.appointments?.first as CalendarEvent;
+    if (details != null &&
+        details.targetElement == CalendarElement.appointment &&
+        (details.appointments?.isNotEmpty ?? false)) {
+      final first = details.appointments!.first;
+      if (first is CampusCalendarItem) {
+        context.push(eventDetails, extra: first.event);
+        return;
+      }
+      if (first is PersonalCalendarItem) {
+        context.push(calendarDetails, extra: first.event);
+        return;
+      }
+      if (first is CalendarEvent) {
+        context.push(calendarDetails, extra: first);
+        return;
       }
     } else if (event != null) {
-      calendarEvent = event;
-    }
-
-    if (calendarEvent != null) {
-      context.push(calendarDetails, extra: calendarEvent);
+      context.push(calendarDetails, extra: event);
     }
   }
 }

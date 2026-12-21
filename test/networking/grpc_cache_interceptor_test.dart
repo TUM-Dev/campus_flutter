@@ -62,6 +62,19 @@ void main() {
       );
     });
 
+    test("is stable for event requests with a moving from timestamp", () {
+      expect(
+        GrpcCacheInterceptor.cacheKey(
+          path,
+          ListEventsRequest(from: _timestamp(monday)),
+        ),
+        GrpcCacheInterceptor.cacheKey(
+          path,
+          ListEventsRequest(from: _timestamp(friday)),
+        ),
+      );
+    });
+
     test("does not modify the request", () {
       final request = ListMoviesRequest(oldestDateAt: _timestamp(monday));
       GrpcCacheInterceptor.cacheKey(path, request);
@@ -114,6 +127,34 @@ void main() {
       );
 
       expect(result.news, hasLength(1));
+    });
+
+    test("retains upcoming and ongoing events and prunes ended ones", () {
+      final reply = ListEventsReply(
+        events: [
+          Event(title: "past", startsAt: _timestamp(monday)),
+          Event(
+            title: "ongoing",
+            startsAt: _timestamp(monday),
+            endsAt: _timestamp(friday.add(_oneDay)),
+          ),
+          Event(title: "upcoming", startsAt: _timestamp(friday)),
+          Event(
+            title: "afterUntil",
+            startsAt: _timestamp(friday.add(const Duration(days: 5))),
+          ),
+        ],
+      );
+
+      final result = GrpcCacheInterceptor.applyTimeWindow(
+        reply,
+        ListEventsRequest(
+          from: _timestamp(friday),
+          until: _timestamp(friday.add(const Duration(days: 2))),
+        ),
+      );
+
+      expect(result.events.map((e) => e.title), ["ongoing", "upcoming"]);
     });
   });
 }

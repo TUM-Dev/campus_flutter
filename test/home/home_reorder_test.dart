@@ -35,6 +35,7 @@ void main() {
       WidgetType.cafeterias,
       WidgetType.departures,
       WidgetType.studyRooms,
+      WidgetType.events,
     ]);
     expect(
       preferences.getStringList(UserPreference.homeWidgets.name),
@@ -43,13 +44,36 @@ void main() {
   });
 
   test('moves an item to the end and back to the beginning', () {
-    model.reorder(0, 3);
+    model.reorder(0, 4);
     expect(model.widgets.value.last.widgetType, WidgetType.cafeterias);
 
-    model.reorder(3, 0);
+    model.reorder(4, 0);
     expect(
       model.widgets.value.map((widget) => widget.widgetType),
       HomeViewModel.defaultWidgets.map((widget) => widget.widgetType),
     );
+  });
+
+  test('appends newly added widgets disabled for existing saved preferences', () async {
+    await preferences.setStringList(UserPreference.homeWidgets.name, [
+      '0;true',
+      '1;true',
+      '2;false',
+      '3;true',
+    ]);
+    final migratedContainer = ProviderContainer();
+    final migratedModel = migratedContainer.read(homeViewModel);
+    addTearDown(() async {
+      await migratedModel.widgets.close();
+      migratedContainer.dispose();
+    });
+
+    expect(migratedModel.widgets.value.map((w) => (w.widgetType, w.enabled)), [
+      (WidgetType.cafeterias, true),
+      (WidgetType.calendar, true),
+      (WidgetType.departures, false),
+      (WidgetType.studyRooms, true),
+      (WidgetType.events, false),
+    ]);
   });
 }

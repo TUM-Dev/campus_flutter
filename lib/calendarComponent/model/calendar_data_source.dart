@@ -1,48 +1,54 @@
-import 'package:campus_flutter/base/extensions/cast.dart';
+import 'package:campus_flutter/base/networking/apis/tumdev/campus_backend.pb.dart';
+import 'package:campus_flutter/calendarComponent/model/calendar_display_item.dart';
 import 'package:campus_flutter/calendarComponent/model/calendar_event.dart';
 import 'package:campus_flutter/settingsComponent/views/settings_view.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:syncfusion_flutter_calendar/calendar.dart';
 
 class MeetingDataSource extends CalendarDataSource {
   final BuildContext context;
   final WidgetRef ref;
 
-  MeetingDataSource(List<CalendarEvent> source, this.context, this.ref) {
-    if (!ref.read(showHiddenCalendarEntries)) {
-      appointments = source
-          .where((element) => element.isVisible ?? true)
-          .toList();
-    } else {
-      appointments = source;
-    }
+  MeetingDataSource(
+    List<CalendarEvent> source,
+    this.context,
+    this.ref, {
+    List<Event> campusEvents = const [],
+  }) {
+    final visiblePersonal = !ref.read(showHiddenCalendarEntries)
+        ? source.where((element) => element.isVisible ?? true)
+        : source;
+    appointments = <CalendarDisplayItem>[
+      for (final item in visiblePersonal) PersonalCalendarItem(item),
+      for (final event in campusEvents) CampusCalendarItem(event),
+    ];
   }
 
-  @override
-  DateTime getStartTime(int index) {
-    return cast<CalendarEvent>(appointments![index])!.startDate;
-  }
+  CalendarDisplayItem _itemAt(int index) =>
+      appointments![index] as CalendarDisplayItem;
 
   @override
-  DateTime getEndTime(int index) {
-    return cast<CalendarEvent>(appointments![index])!.endDate;
-  }
+  DateTime getStartTime(int index) => _itemAt(index).startDate;
 
   @override
-  String getSubject(int index) {
-    final calendarEvent = cast<CalendarEvent>(appointments![index])!;
-    return calendarEvent.subject;
-  }
+  DateTime getEndTime(int index) => _itemAt(index).endDate;
 
   @override
-  Object getId(int index) {
-    return cast<CalendarEvent>(appointments![index])!.id;
-  }
+  String getSubject(int index) => _itemAt(index).subject;
+
+  @override
+  Object getId(int index) => _itemAt(index).id;
+
+  @override
+  bool isAllDay(int index) => _itemAt(index).isAllDay;
 
   @override
   Color getColor(int index) {
-    final appointment = appointments![index]! as CalendarEvent;
-    return appointment.getColor();
+    final item = _itemAt(index);
+    return switch (item) {
+      PersonalCalendarItem(:final event) => event.getColor(),
+      CampusCalendarItem() => Theme.of(context).colorScheme.tertiary,
+    };
   }
 }

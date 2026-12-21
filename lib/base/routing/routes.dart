@@ -23,6 +23,10 @@ const eventCreation = "$calendar/eventCreation";
 /// Campus tab
 const campus = "/campus";
 const studentClubs = "/studentClubs";
+const studentGroups = "/studentGroups";
+const studentGroup = "/studentGroup";
+const events = "/events";
+const eventDetails = "/eventDetails";
 const news = "/news";
 const movies = "/movies";
 

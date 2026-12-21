@@ -7,10 +7,15 @@ import 'package:campus_flutter/calendarComponent/model/calendar_event.dart';
 import 'package:campus_flutter/calendarComponent/views/calendars_view.dart';
 import 'package:campus_flutter/calendarComponent/views/custom_event_view.dart';
 import 'package:campus_flutter/calendarComponent/views/event_creation_view.dart';
+import 'package:campus_flutter/base/networking/apis/tumdev/campus_backend.pb.dart';
+import 'package:campus_flutter/campusComponent/model/student_group.dart';
 import 'package:campus_flutter/campusComponent/screen/campus_screen.dart';
+import 'package:campus_flutter/campusComponent/screen/event_details_screen.dart';
+import 'package:campus_flutter/campusComponent/screen/events_screen.dart';
 import 'package:campus_flutter/campusComponent/screen/movie_screen.dart';
 import 'package:campus_flutter/campusComponent/screen/news_screen.dart';
 import 'package:campus_flutter/campusComponent/screen/student_clubs_screen.dart';
+import 'package:campus_flutter/campusComponent/screen/student_group_detail_screen.dart';
 import 'package:campus_flutter/homeComponent/view/departure/departures_details_view.dart';
 import 'package:campus_flutter/feedbackComponent/views/feedback_form_view.dart';
 import 'package:campus_flutter/feedbackComponent/views/feedback_success_view.dart';
@@ -158,11 +163,31 @@ final _router = GoRouter(
             : CustomEventScaffold(calendarEvent: event);
       },
     ),
+    GoRoute(path: studentClubs, redirect: (_, _) => studentGroups),
     GoRoute(
-      path: studentClubs,
-      builder: (context, state) => const StudentClubsScreen(),
+      path: studentGroups,
+      builder: (context, state) => const StudentGroupsScreen(),
     ),
-    GoRoute(path: news, builder: (context, state) => const NewsScreen()),
+    GoRoute(
+      path: studentGroup,
+      builder: (context, state) =>
+          StudentGroupDetailScreen(group: state.extra as StudentGroup),
+    ),
+    GoRoute(
+      path: events,
+      builder: (context, state) =>
+          EventsScreen(initialSourceId: state.extra as String?),
+    ),
+    GoRoute(
+      path: eventDetails,
+      builder: (context, state) =>
+          EventDetailsScreen(event: state.extra as Event),
+    ),
+    GoRoute(
+      path: news,
+      builder: (context, state) =>
+          NewsScreen(initialSourceId: state.extra as String?),
+    ),
     GoRoute(path: movies, builder: (context, state) => const MovieScreen()),
     GoRoute(
       path: studyRooms,

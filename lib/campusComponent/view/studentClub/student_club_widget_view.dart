@@ -1,17 +1,17 @@
-import 'package:campus_flutter/campusComponent/view/shared/campus_carousel_inset.dart';
-import 'package:campus_flutter/campusComponent/view/shared/campus_section_heading.dart';
 import 'package:campus_flutter/base/enums/error_handling_view_type.dart';
 import 'package:campus_flutter/base/errorHandling/error_handling_router.dart';
 import 'package:campus_flutter/base/extensions/context.dart';
 import 'package:campus_flutter/base/routing/routes.dart';
 import 'package:campus_flutter/base/util/delayed_loading_indicator.dart';
+import 'package:campus_flutter/campusComponent/view/shared/campus_carousel_inset.dart';
+import 'package:campus_flutter/campusComponent/view/shared/campus_section_heading.dart';
 import 'package:campus_flutter/campusComponent/view/studentClub/student_club_card_view.dart';
 import 'package:campus_flutter/campusComponent/viewmodel/student_club_viewmodel.dart';
 import 'package:campus_flutter/homeComponent/view/widget/widget_frame_view.dart';
 import 'package:easy_localization/easy_localization.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 class StudentClubWidgetView extends ConsumerStatefulWidget {
   const StudentClubWidgetView({super.key});
@@ -32,8 +32,8 @@ class _StudentClubWidgetViewState extends ConsumerState<StudentClubWidgetView> {
   Widget build(BuildContext context) {
     return WidgetFrameView(
       titleWidget: CampusSectionHeading(
-        title: context.tr("studentClubs"),
-        onMore: () => context.push(studentClubs),
+        title: context.tr("studentGroups"),
+        onMore: () => context.push(studentGroups),
       ),
       child: StreamBuilder(
         stream: ref.watch(studentClubViewModel).suggestions,
@@ -45,7 +45,7 @@ class _StudentClubWidgetViewState extends ConsumerState<StudentClubWidgetView> {
                 child: Text(
                   context.tr(
                     'noEntriesFound',
-                    args: [context.tr('studentClubs')],
+                    args: [context.tr('studentGroups')],
                   ),
                 ),
               );
@@ -63,8 +63,8 @@ class _StudentClubWidgetViewState extends ConsumerState<StudentClubWidgetView> {
                   enableSplash: false,
                   padding: const EdgeInsets.symmetric(horizontal: 4),
                   children: [
-                    for (final club in snapshot.data!.take(8))
-                      StudentClubCardView(studentClub: club),
+                    for (final group in snapshot.data!.take(8))
+                      StudentClubCardView(group: group),
                   ],
                 ),
               ),
@@ -76,7 +76,6 @@ class _StudentClubWidgetViewState extends ConsumerState<StudentClubWidgetView> {
                 child: ErrorHandlingRouter(
                   error: snapshot.error!,
                   stackTrace: snapshot.stackTrace,
-
                   errorHandlingViewType: ErrorHandlingViewType.textOnly,
                   retry: () => ref
                       .read(studentClubViewModel)
@@ -88,7 +87,7 @@ class _StudentClubWidgetViewState extends ConsumerState<StudentClubWidgetView> {
             return const AspectRatio(
               aspectRatio: 2,
               child: Card(
-                child: DelayedLoadingIndicator(name: "Student Clubs"),
+                child: DelayedLoadingIndicator(name: "Student Groups"),
               ),
             );
           }

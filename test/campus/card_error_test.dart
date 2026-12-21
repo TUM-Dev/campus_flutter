@@ -1,9 +1,12 @@
 import '../helpers/localized_test_app.dart';
 
 import 'package:campus_flutter/base/errorHandling/error_handling_router.dart';
+import 'package:campus_flutter/base/networking/apis/tumdev/campus_backend.pb.dart';
+import 'package:campus_flutter/campusComponent/view/event/events_widget_view.dart';
 import 'package:campus_flutter/campusComponent/view/movie/movies_widget_view.dart';
 import 'package:campus_flutter/campusComponent/view/news/news_widget_view.dart';
 import 'package:campus_flutter/campusComponent/view/studentClub/student_club_widget_view.dart';
+import 'package:campus_flutter/campusComponent/viewmodel/events_viewmodel.dart';
 import 'package:campus_flutter/campusComponent/viewmodel/movies_viewmodel.dart';
 import 'package:campus_flutter/campusComponent/viewmodel/news_viewmodel.dart';
 import 'package:campus_flutter/campusComponent/viewmodel/student_club_viewmodel.dart';
@@ -25,7 +28,16 @@ class _News extends NewsViewModel {
   _News(this.failure);
   final Object failure;
   @override
-  Future<void> fetch(bool forcedRefresh) async => news.addError(failure);
+  Future<void> fetch(bool forcedRefresh, {Language? language}) async =>
+      news.addError(failure);
+}
+
+class _Events extends EventsViewModel {
+  _Events(this.failure);
+  final Object failure;
+  @override
+  Future<void> fetch(bool forceRefresh, {Language? language}) async =>
+      events.addError(failure);
 }
 
 class _Clubs extends StudentClubViewModel {
@@ -36,6 +48,12 @@ class _Clubs extends StudentClubViewModel {
     bool forceRefresh,
     BuildContext context,
   ) async => suggestions.addError(failure);
+
+  @override
+  Future<void> fetchStudentGroups(
+    bool forceRefresh, {
+    Language? language,
+  }) async {}
 }
 
 void main() {
@@ -111,7 +129,8 @@ void main() {
     const failure = GrpcError.unavailable('unavailable');
     final model = _Clubs(failure);
     addTearDown(() async {
-      await model.collections.close();
+      await model.clubCollections.close();
+      await model.councilCollections.close();
       await model.suggestions.close();
     });
     await pumpCard(
@@ -119,6 +138,37 @@ void main() {
       ProviderScope(
         overrides: [studentClubViewModel.overrideWithValue(model)],
         child: const StudentClubWidgetView(),
+      ),
+    );
+    expect(
+      tester
+          .widget<ErrorHandlingRouter>(find.byType(ErrorHandlingRouter))
+          .error,
+      same(failure),
+    );
+    expect(find.text('Service temporarily unavailable'), findsOneWidget);
+  });
+
+  testWidgets('Events preserves the actual failure', (tester) async {
+    const failure = GrpcError.unavailable('unavailable');
+    final eventsModel = _Events(failure);
+    final clubsModel = _Clubs(failure);
+    addTearDown(() async {
+      await eventsModel.events.close();
+      await eventsModel.sources.close();
+      await eventsModel.lastFetched.close();
+      await clubsModel.clubCollections.close();
+      await clubsModel.councilCollections.close();
+      await clubsModel.suggestions.close();
+    });
+    await pumpCard(
+      tester,
+      ProviderScope(
+        overrides: [
+          eventsViewModel.overrideWithValue(eventsModel),
+          studentClubViewModel.overrideWithValue(clubsModel),
+        ],
+        child: const EventsWidgetView(),
       ),
     );
     expect(

@@ -25,6 +25,7 @@ class CalendarSettingsView extends ConsumerWidget {
           widgets: [
             _showWeekends(context, ref),
             _showHiddenCalendarEntries(context, ref),
+            _showCampusEvents(context, ref),
             _syncWithDeviceCalendar(context, ref),
             StreamBuilder(
               stream: ref.watch(calendarViewModel).integrationErrors,
@@ -81,6 +82,24 @@ class CalendarSettingsView extends ConsumerWidget {
               .read(settingsViewModel)
               .savePreference(UserPreference.hiddenCalendarEntries, value);
           ref.read(calendarViewModel).fetch(false);
+        },
+      ),
+    );
+  }
+
+  Widget _showCampusEvents(BuildContext context, WidgetRef ref) {
+    return ListTile(
+      dense: true,
+      title: Text(
+        context.tr("showCampusEventsInCalendar"),
+        style: Theme.of(context).textTheme.bodyMedium,
+      ),
+      trailing: Switch(
+        value: ref.watch(showCampusEventsInCalendar),
+        onChanged: (value) {
+          ref
+              .read(settingsViewModel)
+              .savePreference(UserPreference.calendarCampusEvents, value);
         },
       ),
     );

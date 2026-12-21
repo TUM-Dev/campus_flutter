@@ -2,6 +2,7 @@ import 'package:campus_flutter/base/enums/home_widget.dart';
 import 'package:campus_flutter/base/enums/user_preference.dart';
 import 'package:campus_flutter/base/enums/widget_type.dart';
 import 'package:campus_flutter/calendarComponent/views/homeWidget/calendar_widget_view.dart';
+import 'package:campus_flutter/campusComponent/view/event/events_home_widget_view.dart';
 import 'package:campus_flutter/homeComponent/view/departure/departures_widget_view.dart';
 import 'package:campus_flutter/main.dart';
 import 'package:campus_flutter/placesComponent/views/homeWidget/cafeteria_widget_view.dart';
@@ -30,7 +31,16 @@ class HomeViewModel {
         .whereType<HomeScreenWidget>()
         .toList();
     if (types.isNotEmpty) {
-      widgets = types;
+      final existingTypes = types.map((w) => w.widgetType).toSet();
+      widgets = [
+        ...types,
+        for (final fallback in defaultWidgets)
+          if (!existingTypes.contains(fallback.widgetType))
+            HomeScreenWidget(
+              widgetType: fallback.widgetType,
+              enabled: false,
+            ),
+      ];
     }
     this.widgets = BehaviorSubject.seeded(widgets);
   }
@@ -80,6 +90,8 @@ class HomeViewModel {
         return const DeparturesHomeWidget();
       case WidgetType.studyRooms:
         return const StudyRoomWidgetView.closest();
+      case WidgetType.events:
+        return const EventsHomeWidgetView();
     }
   }
 
@@ -93,6 +105,8 @@ class HomeViewModel {
         return context.tr("departures");
       case WidgetType.studyRooms:
         return context.tr("nearestStudyRooms");
+      case WidgetType.events:
+        return context.tr("events");
     }
   }
 
@@ -101,6 +115,7 @@ class HomeViewModel {
     HomeScreenWidget(widgetType: WidgetType.calendar),
     HomeScreenWidget(widgetType: WidgetType.departures),
     HomeScreenWidget(widgetType: WidgetType.studyRooms),
+    HomeScreenWidget(widgetType: WidgetType.events),
   ];
 
   void reset() {
