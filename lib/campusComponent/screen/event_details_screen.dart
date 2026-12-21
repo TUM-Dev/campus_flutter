@@ -163,14 +163,16 @@ class _EventDetailsScreenState extends ConsumerState<EventDetailsScreen> {
                             vertical: 4,
                           ),
                           decoration: BoxDecoration(
-                            color: colors.tertiaryContainer,
+                            color: Theme.of(context).brightness == Brightness.dark
+                                ? const Color(0xFF1F4E46)
+                                : const Color(0xFF00796B),
                             borderRadius: BorderRadius.circular(6),
                           ),
                           child: Text(
                             context.tr('ongoing'),
                             style: Theme.of(context).textTheme.labelSmall
                                 ?.copyWith(
-                                  color: colors.onTertiaryContainer,
+                                  color: Colors.white,
                                   fontWeight: FontWeight.w700,
                                 ),
                           ),
@@ -212,6 +214,12 @@ class _EventDetailsScreenState extends ConsumerState<EventDetailsScreen> {
                           event.sourceTitle.trim().isNotEmpty) ...[
                         const SizedBox(height: 12),
                         ActionChip(
+                          color: WidgetStatePropertyAll(
+                            Theme.of(context).cardTheme.color ?? colors.surface,
+                          ),
+                          side: BorderSide(color: colors.outlineVariant),
+                          labelStyle: Theme.of(context).textTheme.labelLarge
+                              ?.copyWith(color: colors.onSurface),
                           avatar: const Icon(
                             Icons.calendar_month_outlined,
                             size: 18,

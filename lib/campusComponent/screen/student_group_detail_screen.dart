@@ -160,15 +160,29 @@ class _StudentGroupDetailScreenState
                                       ),
                                     ),
                                     visualDensity: VisualDensity.compact,
-                                    backgroundColor: colors.secondaryContainer,
-                                    labelStyle: TextStyle(
-                                      color: colors.onSecondaryContainer,
+                                    color: WidgetStatePropertyAll(
+                                      colors.primary.withValues(alpha: 0.12),
                                     ),
+                                    side: BorderSide.none,
+                                    labelStyle: Theme.of(context)
+                                        .textTheme
+                                        .labelLarge
+                                        ?.copyWith(color: colors.primary),
                                   ),
                                   for (final title in group.collectionTitles)
                                     Chip(
                                       label: Text(title),
                                       visualDensity: VisualDensity.compact,
+                                      color: WidgetStatePropertyAll(
+                                        colors.surface,
+                                      ),
+                                      side: BorderSide(
+                                        color: colors.outlineVariant,
+                                      ),
+                                      labelStyle: Theme.of(context)
+                                          .textTheme
+                                          .labelLarge
+                                          ?.copyWith(color: colors.onSurface),
                                     ),
                                 ],
                               ),

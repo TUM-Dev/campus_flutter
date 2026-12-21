@@ -140,9 +140,18 @@ class CampusCalendarEventView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final bgColor = isDark
+        ? const Color(0xFF1B3A37)
+        : const Color(0xFFE0F2F1);
+    final accentColor = isDark
+        ? const Color(0xFF4DB6AC)
+        : const Color(0xFF00796B);
+    final fgColor = isDark
+        ? const Color(0xFFB2DFDB)
+        : const Color(0xFF004D40);
     final style = Theme.of(context).textTheme.bodyMedium!.copyWith(
-      color: colors.onTertiaryContainer,
+      color: fgColor,
       fontSize: 12,
       fontWeight: FontWeight.w600,
     );
@@ -151,9 +160,9 @@ class CampusCalendarEventView extends StatelessWidget {
         height: bounds.height,
         width: bounds.width,
         decoration: BoxDecoration(
-          color: colors.tertiaryContainer,
+          color: bgColor,
           border: Border(
-            left: BorderSide(color: colors.tertiary, width: 3),
+            left: BorderSide(color: accentColor, width: 3),
           ),
         ),
         padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
@@ -165,11 +174,7 @@ class CampusCalendarEventView extends StatelessWidget {
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Icon(
-                          Icons.event,
-                          size: 12,
-                          color: colors.onTertiaryContainer,
-                        ),
+                        Icon(Icons.event, size: 12, color: fgColor),
                         const SizedBox(width: 3),
                         Expanded(
                           child: Text(
@@ -194,11 +199,7 @@ class CampusCalendarEventView extends StatelessWidget {
                 children: [
                   Padding(
                     padding: const EdgeInsets.only(top: 1),
-                    child: Icon(
-                      Icons.event,
-                      size: 12,
-                      color: colors.onTertiaryContainer,
-                    ),
+                    child: Icon(Icons.event, size: 12, color: fgColor),
                   ),
                   const SizedBox(width: 3),
                   Expanded(

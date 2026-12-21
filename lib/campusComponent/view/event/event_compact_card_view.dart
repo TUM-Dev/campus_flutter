@@ -29,12 +29,11 @@ class EventDateBadge extends StatelessWidget {
         .toUpperCase();
     final day = start.day.toString();
 
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final background = ongoing
-        ? colors.tertiaryContainer
-        : colors.primaryContainer;
-    final foreground = ongoing
-        ? colors.onTertiaryContainer
-        : colors.onPrimaryContainer;
+        ? (isDark ? const Color(0xFF1F4E46) : const Color(0xFF00796B))
+        : colors.primary;
+    final foreground = Colors.white;
 
     return Container(
       width: width,

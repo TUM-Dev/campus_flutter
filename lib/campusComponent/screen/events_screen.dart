@@ -160,37 +160,59 @@ class _EventsScreenState extends ConsumerState<EventsScreen> {
   }
 
   Widget _filterBar(List<NewsSource> sources) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    Widget chip({
+      required String label,
+      required bool selected,
+      required VoidCallback onSelected,
+    }) => FilterChip(
+      label: Text(label),
+      selected: selected,
+      showCheckmark: false,
+      color: WidgetStatePropertyAll(
+        selected ? colors.primary : theme.cardTheme.color ?? colors.surface,
+      ),
+      side: BorderSide(
+        color: selected ? colors.primary : colors.outlineVariant,
+      ),
+      labelStyle: theme.textTheme.labelLarge?.copyWith(
+        color: selected ? colors.onPrimary : colors.onSurface,
+      ),
+      onSelected: (_) => onSelected(),
+    );
+
     return SizedBox(
       height: 52,
       child: ListView(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
         children: [
-          FilterChip(
-            label: Text(context.tr('allEvents')),
+          chip(
+            label: context.tr('allEvents'),
             selected: _filterKind == _EventsFilterKind.all,
-            onSelected: (_) => setState(() {
+            onSelected: () => setState(() {
               _filterKind = _EventsFilterKind.all;
               _selectedSourceId = null;
             }),
           ),
           const SizedBox(width: 8),
-          FilterChip(
-            label: Text(context.tr('studentGroups')),
+          chip(
+            label: context.tr('studentGroups'),
             selected: _filterKind == _EventsFilterKind.studentGroups,
-            onSelected: (_) => setState(() {
+            onSelected: () => setState(() {
               _filterKind = _EventsFilterKind.studentGroups;
               _selectedSourceId = null;
             }),
           ),
           for (final source in sources) ...[
             const SizedBox(width: 8),
-            FilterChip(
-              label: Text(source.title),
+            chip(
+              label: source.title,
               selected:
                   _filterKind == _EventsFilterKind.source &&
                   _selectedSourceId == source.source,
-              onSelected: (_) => setState(() {
+              onSelected: () => setState(() {
                 _filterKind = _EventsFilterKind.source;
                 _selectedSourceId = source.source;
               }),

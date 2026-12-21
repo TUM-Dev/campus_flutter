@@ -48,7 +48,10 @@ class MeetingDataSource extends CalendarDataSource {
     final item = _itemAt(index);
     return switch (item) {
       PersonalCalendarItem(:final event) => event.getColor(),
-      CampusCalendarItem() => Theme.of(context).colorScheme.tertiary,
+      CampusCalendarItem() =>
+        Theme.of(context).brightness == Brightness.dark
+            ? const Color(0xFF4DB6AC)
+            : const Color(0xFF00796B),
     };
   }
 }
