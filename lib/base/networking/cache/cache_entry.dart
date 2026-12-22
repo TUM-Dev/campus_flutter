@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:campus_flutter/base/networking/apis/tumOnlineApi/tum_online_config.dart';
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:path_provider/path_provider.dart';
@@ -45,14 +46,21 @@ LazyDatabase _openConnection() {
   // the LazyDatabase util lets us find the right location for the file async.
   return LazyDatabase(() async {
     // Disposable cache data belongs outside backed-up Documents storage.
-    final legacyFolder = await getApplicationDocumentsDirectory();
-    for (final suffix in ['', '-wal', '-shm', '-journal']) {
-      final legacy = File(p.join(legacyFolder.path, 'db.sqlite$suffix'));
-      if (await legacy.exists()) await legacy.delete();
+    if (!TumOnlineConfig.isQuality) {
+      final legacyFolder = await getApplicationDocumentsDirectory();
+      for (final suffix in ['', '-wal', '-shm', '-journal']) {
+        final legacy = File(p.join(legacyFolder.path, 'db.sqlite$suffix'));
+        if (await legacy.exists()) await legacy.delete();
+      }
     }
     final dbFolder = await getApplicationCacheDirectory();
     await dbFolder.create(recursive: true);
-    final file = File(p.join(dbFolder.path, 'db.sqlite'));
+    final file = File(
+      p.join(
+        dbFolder.path,
+        TumOnlineConfig.isQuality ? 'db_quality.sqlite' : 'db.sqlite',
+      ),
+    );
 
     // Make sqlite3 pick a more suitable location for temporary files - the
     // one from the system may be inaccessible due to sandboxing.

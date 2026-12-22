@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:campus_flutter/base/networking/apis/tumOnlineApi/tum_online_config.dart';
 import 'package:cryptography/cryptography.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
@@ -14,7 +15,9 @@ class StudentCardCacheCipher {
             ),
           );
 
-  static const _keyName = 'student_card_cache_key_v1';
+  static const _keyName = TumOnlineConfig.isQuality
+      ? 'student_card_cache_key_v1_quality'
+      : 'student_card_cache_key_v1';
   static const _prefix = 'card-aes-gcm-v1:';
   final FlutterSecureStorage _storage;
   final _algorithm = AesGcm.with256bits();

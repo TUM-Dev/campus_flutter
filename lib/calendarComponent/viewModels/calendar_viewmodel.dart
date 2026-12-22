@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:developer';
 
 import 'package:campus_flutter/base/enums/user_preference.dart';
+import 'package:campus_flutter/base/networking/apis/tumOnlineApi/tum_online_config.dart';
 import 'package:campus_flutter/calendarComponent/model/calendar_editing.dart';
 import 'package:campus_flutter/calendarComponent/model/calendar_event.dart';
 import 'package:campus_flutter/calendarComponent/model/calendar_recurrence.dart';
@@ -85,6 +86,8 @@ class CalendarViewModel {
   }
 
   Future<void> updateHomeWidget(List<CalendarEvent> calendarEvents) async {
+    if (TumOnlineConfig.isQuality) return;
+
     await HomeWidget.saveWidgetData(
       "calendar",
       jsonEncode(

@@ -120,8 +120,10 @@ flutter run --dart-define=TUM_ENV=quality
 Run `flutter run` for the production system (`https://campus.tum.de/tumonline/`).
 Restart the app with the desired launch option to switch environments. In your IDE, use
 `--dart-define=TUM_ENV=quality` as an additional Flutter run argument. Quality mode
-is available in debug builds, displays a QUALITY banner, and uses a separate login
-token and device calendar. Existing CI and release commands default to production.
+is available in debug builds, displays a QUALITY banner, and uses separate login
+tokens, response caches, and device calendar export settings. Quality mode leaves
+the production home-screen widget data untouched. Existing CI and release commands
+default to production.
 
 ### Updating the `.proto` files
 

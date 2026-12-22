@@ -144,6 +144,8 @@ class OnboardingViewModel {
     credentials.add(Credentials.none);
     await resetPreferences(ref);
 
+    if (TumOnlineConfig.isQuality) return;
+
     try {
       await HomeWidget.saveWidgetData("calendar", null);
       await HomeWidget.saveWidgetData("calendar_save", null);
