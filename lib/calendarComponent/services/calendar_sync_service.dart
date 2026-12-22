@@ -1,11 +1,18 @@
+import 'package:campus_flutter/base/networking/apis/tumOnlineApi/tum_online_config.dart';
 import 'package:campus_flutter/calendarComponent/model/calendar_event.dart';
 import 'package:device_calendar/device_calendar.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class CalendarSyncService {
-  static const _calendarName = "TUM Campus";
-  static const _syncMappingKey = "calendar_sync_mapping";
-  static const _syncCalendarIdKey = "calendar_sync_calendar_id";
+  static const _calendarName = TumOnlineConfig.isQuality
+      ? 'TUM Campus (Quality)'
+      : 'TUM Campus';
+  static const _syncMappingKey = TumOnlineConfig.isQuality
+      ? 'calendar_sync_mapping_quality'
+      : 'calendar_sync_mapping';
+  static const _syncCalendarIdKey = TumOnlineConfig.isQuality
+      ? 'calendar_sync_calendar_id_quality'
+      : 'calendar_sync_calendar_id';
 
   final DeviceCalendarPlugin _deviceCalendar;
   final SharedPreferences _sharedPreferences;

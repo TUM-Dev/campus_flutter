@@ -109,6 +109,20 @@ to distinguish compatible updates from versions blocked by the SDK or forks.
 The `meta` override remains necessary because the caching gRPC fork pins an
 older version. Remove it when the fork relaxes its constraint.
 
+### TUMonline development environment
+
+Run the app against the quality system (`https://quality.campus.tum.de/QSYSTEM_TUM/`) with:
+
+```bash
+flutter run --dart-define=TUM_ENV=quality
+```
+
+Run `flutter run` for the production system (`https://campus.tum.de/tumonline/`).
+Restart the app with the desired launch option to switch environments. In your IDE, use
+`--dart-define=TUM_ENV=quality` as an additional Flutter run argument. Quality mode
+is available in debug builds, displays a QUALITY banner, and uses a separate login
+token and device calendar. Existing CI and release commands default to production.
+
 ### Updating the `.proto` files
 
 To update the generated stubs for the Campus, you need protoc installed, then activte it in dart and then you can generate the new client

@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:campus_flutter/base/networking/apis/tumOnlineApi/tum_online_config.dart';
 import 'package:campus_flutter/base/networking/apis/tumOnlineApi/tum_online_api.dart';
 import 'package:campus_flutter/base/networking/apis/tumOnlineApi/tum_online_api_exception.dart';
 import 'package:campus_flutter/base/networking/apis/tumOnlineApi/tum_online_api_endpoint.dart';
@@ -10,7 +11,9 @@ import 'package:campus_flutter/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class OnboardingService {
-  static const key = "isOnboarded";
+  static const key = TumOnlineConfig.isQuality
+      ? 'isOnboarded_quality'
+      : 'isOnboarded';
 
   final SharedPreferences sharedPreferences;
 
