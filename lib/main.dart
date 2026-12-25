@@ -7,6 +7,7 @@ import 'package:campus_flutter/base/util/status_message.dart';
 import 'package:campus_flutter/base/enums/shortcut_item.dart';
 import 'package:campus_flutter/base/networking/cache/cache_entry.dart';
 import 'package:campus_flutter/base/util/enum_parser.dart';
+import 'package:campus_flutter/base/util/intl_locale.dart';
 import 'package:campus_flutter/base/networking/base/grpc_client.dart';
 import 'package:campus_flutter/base/services/connection_service.dart';
 import 'package:campus_flutter/base/services/remote_config_message_service.dart';
@@ -199,6 +200,7 @@ class _CampusAppState extends ConsumerState<CampusApp> {
 
   @override
   Widget build(BuildContext context) {
+    syncIntlLocale(context);
     return MaterialApp.router(
       title: "TUM Campus App",
       debugShowCheckedModeBanner: false,

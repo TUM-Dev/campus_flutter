@@ -20,7 +20,8 @@ class PlacesUtil {
               : context.tr(
                   "closedOn",
                   args: [
-                    DateFormat.EEEE(context.tr("localeName")).format(dateTime),
+                    DateFormat.EEEE(context.locale.languageCode)
+                        .format(dateTime),
                   ],
                 ),
         ),
