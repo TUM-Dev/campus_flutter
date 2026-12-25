@@ -30,13 +30,19 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   const storage = FlutterSecureStorage();
   const channel = MethodChannel('home_widget');
+  const quality = String.fromEnvironment('TUM_ENV') == 'quality';
+  const tokenKey = quality ? 'token_quality' : 'token';
+  const otherTokenKey = quality ? 'token' : 'token_quality';
   late _LogoutModel model;
   late _Client client;
   late List<MethodCall> calls;
   String? failingMethod;
 
   setUp(() {
-    FlutterSecureStorage.setMockInitialValues({'token': 'signed-in'});
+    FlutterSecureStorage.setMockInitialValues({
+      tokenKey: 'signed-in',
+      otherTokenKey: 'other-environment',
+    });
     Api.tumToken = 'signed-in';
     model = _LogoutModel()..credentials.add(Credentials.tumId);
     client = _Client();
@@ -64,7 +70,8 @@ void main() {
   });
 
   Future<void> expectSignedOut() async {
-    expect(await storage.read(key: 'token'), isNull);
+    expect(await storage.read(key: tokenKey), isNull);
+    expect(await storage.read(key: otherTokenKey), 'other-environment');
     expect(Api.tumToken, isEmpty);
     expect(model.credentials.value, Credentials.none);
     expect(model.preferencesReset, isTrue);
@@ -86,11 +93,15 @@ void main() {
     return widgetRef;
   }
 
-  testWidgets('logout clears widget data and updates the registered provider', (
+  testWidgets('logout only clears the home widget in production', (
     tester,
   ) async {
     await model.logout(await mountRef(tester));
     await expectSignedOut();
+    if (quality) {
+      expect(calls, isEmpty);
+      return;
+    }
     final writes = calls
         .where((call) => call.method != 'getWidgetData')
         .toList();

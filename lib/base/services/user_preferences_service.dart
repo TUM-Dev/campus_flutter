@@ -1,4 +1,5 @@
 import 'package:campus_flutter/base/enums/user_preference.dart';
+import 'package:campus_flutter/base/networking/apis/tumOnlineApi/tum_online_config.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class UserPreferencesService {
@@ -6,18 +7,24 @@ class UserPreferencesService {
 
   UserPreferencesService(this.sharedPreferences);
 
+  String _key(UserPreference preference) =>
+      TumOnlineConfig.isQuality && preference == UserPreference.calendarSync
+      ? 'calendarSync_quality'
+      : preference.name;
+
   Object? load<T>(UserPreference userPreference) {
+    final key = _key(userPreference);
     try {
       if (userPreference.type == String) {
-        return sharedPreferences.getString(userPreference.name);
+        return sharedPreferences.getString(key);
       } else if (userPreference.type == int) {
-        return sharedPreferences.getInt(userPreference.name);
+        return sharedPreferences.getInt(key);
       } else if (userPreference.type == bool) {
-        return sharedPreferences.getBool(userPreference.name);
+        return sharedPreferences.getBool(key);
       } else if (userPreference.type == List<String>) {
-        return sharedPreferences.getStringList(userPreference.name);
+        return sharedPreferences.getStringList(key);
       } else {
-        return sharedPreferences.get(userPreference.name);
+        return sharedPreferences.get(key);
       }
     } catch (_) {
       return null;
@@ -25,24 +32,25 @@ class UserPreferencesService {
   }
 
   void save(UserPreference userPreference, Object? value) {
+    final key = _key(userPreference);
     try {
       if (userPreference.type == String && value is String) {
-        sharedPreferences.setString(userPreference.name, value);
+        sharedPreferences.setString(key, value);
       } else if (userPreference.type == int && value is int) {
-        sharedPreferences.setInt(userPreference.name, value);
+        sharedPreferences.setInt(key, value);
       } else if (userPreference.type == bool && value is bool) {
-        sharedPreferences.setBool(userPreference.name, value);
+        sharedPreferences.setBool(key, value);
       } else if ((userPreference.type == List<String>) &&
           value is List<String>) {
-        sharedPreferences.setStringList(userPreference.name, value);
+        sharedPreferences.setStringList(key, value);
       } else if (value == null) {
-        sharedPreferences.remove(userPreference.name);
+        sharedPreferences.remove(key);
       }
     } catch (_) {}
   }
 
   void reset(UserPreference userPreference) {
-    sharedPreferences.remove(userPreference.name);
+    sharedPreferences.remove(_key(userPreference));
   }
 
   void resetAll() {

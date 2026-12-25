@@ -1,3 +1,4 @@
+import 'package:campus_flutter/base/networking/apis/tumOnlineApi/tum_online_config.dart';
 import 'package:campus_flutter/base/networking/apis/tumOnlineApi/tum_online_api_endpoint.dart';
 import 'package:campus_flutter/base/networking/protocols/api.dart';
 import 'package:intl/intl.dart';
@@ -8,10 +9,10 @@ class TumOnlineApi extends Api {
   TumOnlineApi(this.tumOnlineEndpoint);
 
   @override
-  final path = "tumonline/";
+  String get path => TumOnlineConfig.path;
 
   @override
-  String get domain => "campus.tum.de";
+  String get domain => TumOnlineConfig.host;
 
   @override
   String get slug {

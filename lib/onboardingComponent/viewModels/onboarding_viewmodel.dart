@@ -1,5 +1,6 @@
 import 'dart:developer';
 
+import 'package:campus_flutter/base/networking/apis/tumOnlineApi/tum_online_config.dart';
 import 'package:campus_flutter/base/enums/credentials.dart';
 import 'package:campus_flutter/base/networking/protocols/api.dart';
 import 'package:campus_flutter/base/networking/base/rest_client.dart';
@@ -63,7 +64,7 @@ class OnboardingViewModel {
 
   Future<bool> checkLogin() async {
     return _storage
-        .read(key: "token")
+        .read(key: TumOnlineConfig.tokenKey)
         .then(
           (value) async {
             final status = getIt<OnboardingService>().getOnboardingStatus();
@@ -99,7 +100,10 @@ class OnboardingViewModel {
   Future<Confirm> confirmLogin() async {
     return OnboardingService.confirmToken(true).then((value) async {
       if (value.confirmed) {
-        await _storage.write(key: "token", value: Api.tumToken);
+        await _storage.write(
+          key: TumOnlineConfig.tokenKey,
+          value: Api.tumToken,
+        );
         credentials.add(Credentials.tumId);
       }
       return value;
@@ -136,9 +140,11 @@ class OnboardingViewModel {
     ref.invalidate(personDetailsViewModel);
     ref.invalidate(studentCardViewModel);
     await getIt<RestClient>().clearCache();
-    await _storage.delete(key: "token");
+    await _storage.delete(key: TumOnlineConfig.tokenKey);
     credentials.add(Credentials.none);
     await resetPreferences(ref);
+
+    if (TumOnlineConfig.isQuality) return;
 
     try {
       await HomeWidget.saveWidgetData("calendar", null);

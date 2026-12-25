@@ -1,3 +1,4 @@
+import 'package:campus_flutter/base/networking/apis/tumOnlineApi/tum_online_config.dart';
 import 'package:campus_flutter/base/util/custom_back_button.dart';
 
 import 'package:campus_flutter/base/util/icon_text.dart';
@@ -187,7 +188,7 @@ class _ConfirmViewState extends ConsumerState<ConfirmView> {
 
   Widget _tumOnlineButton() {
     return ElevatedButton(
-      onPressed: () => UrlLauncher.urlString("https://campus.tum.de", ref),
+      onPressed: () => UrlLauncher.url(TumOnlineConfig.portalUri, ref),
       child: const SymbolText.icon(
         iconData: Icons.language,
         label: "TUMOnline",

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:campus_flutter/base/networking/apis/tumOnlineApi/tum_online_config.dart';
 import 'package:app_links/app_links.dart';
 import 'package:campus_flutter/base/enums/appearance.dart';
 import 'package:campus_flutter/base/util/status_message.dart';
@@ -217,8 +218,18 @@ class _CampusAppState extends ConsumerState<CampusApp> {
         ]);
         return locale;
       },
-      builder: (context, child) =>
-          LegacyPackageSupport(child: child ?? const SizedBox.shrink()),
+      builder: (context, child) {
+        final content = LegacyPackageSupport(
+          child: child ?? const SizedBox.shrink(),
+        );
+        return TumOnlineConfig.isQuality
+            ? Banner(
+                message: 'QUALITY',
+                location: BannerLocation.topEnd,
+                child: content,
+              )
+            : content;
+      },
       routerConfig: ref.watch(routerProvider),
     );
   }

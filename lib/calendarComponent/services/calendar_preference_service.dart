@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:developer';
 
+import 'package:campus_flutter/base/networking/apis/tumOnlineApi/tum_online_config.dart';
 import 'package:campus_flutter/base/extensions/color.dart';
 import 'package:campus_flutter/calendarComponent/model/calendar_preferences.dart';
 import 'package:material_ui/material_ui.dart';
@@ -8,7 +9,9 @@ import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class CalendarPreferenceService {
-  static const key = "calendar";
+  static const key = TumOnlineConfig.isQuality
+      ? 'calendar_quality'
+      : 'calendar';
 
   final SharedPreferences sharedPreferences;
 
