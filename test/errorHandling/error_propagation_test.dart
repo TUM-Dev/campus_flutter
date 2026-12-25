@@ -111,7 +111,8 @@ void main() {
     final model = StudentClubViewModel();
     await model.fetchStudentClubs(true, context);
     preserved(model.suggestions);
-    preserved(model.collections);
+    preserved(model.clubCollections);
+    preserved(model.councilCollections);
   });
   test('calendar preserves the network failure and stops loading', () async {
     final model = CalendarViewModel();

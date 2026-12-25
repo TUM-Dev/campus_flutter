@@ -90,13 +90,17 @@ class GrpcCacheInterceptor implements ClientInterceptor {
       final stable = request.deepCopy()..clearOldestDateAt();
       return "$path:${stable.writeToJson()}:windowed";
     }
+    if (request is ListEventsRequest && request.hasFrom()) {
+      final stable = request.deepCopy()..clearFrom();
+      return "$path:${stable.writeToJson()}:windowed";
+    }
     return request is GeneratedMessage
         ? "$path:${request.writeToJson()}"
         : path;
   }
 
-  /// Applies the backend's `date > oldestDateAt` filter to a cached reply, which
-  /// may have been fetched with an earlier time window.
+  /// Applies the backend's `date > oldestDateAt` (or event window) filter to
+  /// a cached reply, which may have been fetched with an earlier time window.
   @visibleForTesting
   static R applyTimeWindow<R>(R reply, Object? request) {
     if (reply is ListMoviesReply &&
@@ -111,6 +115,22 @@ class GrpcCacheInterceptor implements ClientInterceptor {
         request.hasOldestDateAt()) {
       final oldest = request.oldestDateAt.toDateTime();
       reply.news.retainWhere((news) => news.date.toDateTime().isAfter(oldest));
+    } else if (reply is ListEventsReply && request is ListEventsRequest) {
+      final now = DateTime.now();
+      final from = request.hasFrom()
+          ? request.from.toDateTime().toUtc()
+          : DateTime(now.year, now.month, now.day).toUtc();
+      final until = request.hasUntil()
+          ? request.until.toDateTime().toUtc()
+          : null;
+      reply.events.retainWhere((event) {
+        final startsAt = event.startsAt.toDateTime().toUtc();
+        final isUpcomingOrOngoing =
+            !startsAt.isBefore(from) ||
+            (event.hasEndsAt() && event.endsAt.toDateTime().toUtc().isAfter(from));
+        final beforeUntil = until == null || startsAt.isBefore(until);
+        return isUpcomingOrOngoing && beforeUntil;
+      });
     }
     return reply;
   }
@@ -119,8 +139,20 @@ class GrpcCacheInterceptor implements ClientInterceptor {
   R Function(String, [ExtensionRegistry])? _getFactory<R>() {
     if (R == ListNewsReply) {
       return ListNewsReply.fromJson as R Function(String, [ExtensionRegistry]);
+    } else if (R == ListNewsSourcesReply) {
+      return ListNewsSourcesReply.fromJson
+          as R Function(String, [ExtensionRegistry]);
     } else if (R == ListMoviesReply) {
       return ListMoviesReply.fromJson
+          as R Function(String, [ExtensionRegistry]);
+    } else if (R == ListEventsReply) {
+      return ListEventsReply.fromJson
+          as R Function(String, [ExtensionRegistry]);
+    } else if (R == ListEventSourcesReply) {
+      return ListEventSourcesReply.fromJson
+          as R Function(String, [ExtensionRegistry]);
+    } else if (R == ListStudentGroupReply) {
+      return ListStudentGroupReply.fromJson
           as R Function(String, [ExtensionRegistry]);
     } else {
       return null;

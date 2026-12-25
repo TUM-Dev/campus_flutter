@@ -6,6 +6,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:campus_flutter/base/errorHandling/error_handling_router.dart';
 import 'package:campus_flutter/base/theme/light_theme.dart';
 import 'package:campus_flutter/base/networking/apis/tumdev/campus_backend.pb.dart';
+import 'package:campus_flutter/campusComponent/model/student_group.dart';
 import 'package:campus_flutter/campusComponent/screen/movie_screen.dart';
 import 'package:campus_flutter/campusComponent/screen/news_screen.dart';
 import 'package:campus_flutter/campusComponent/screen/student_clubs_screen.dart';
@@ -52,7 +53,7 @@ class _News extends NewsViewModel {
   _News(this.response);
   final _Response response;
   @override
-  Future<void> fetch(bool forcedRefresh) async {
+  Future<void> fetch(bool forcedRefresh, {Language? language}) async {
     response.calls.add(forcedRefresh);
     if (response.error != null) {
       newsBySource.addError(response.error!, response.stack);
@@ -107,24 +108,37 @@ class _Clubs extends StudentClubViewModel {
   ) async {
     response.calls.add(forceRefresh);
     if (response.error != null) {
-      collections.addError(response.error!, response.stack);
+      clubCollections.addError(response.error!, response.stack);
+      councilCollections.addError(response.error!, response.stack);
       return;
     }
-    collections.add(
-      response.empty
-          ? []
-          : [
-              StudentClubCollection(
-                title: 'Music',
-                clubs: [StudentClub(name: 'Student Music Initiative')],
-              ),
-              StudentClubCollection(
-                title: 'Technology',
-                clubs: [StudentClub(name: 'Robotics and Engineering')],
-              ),
-            ],
-    );
+    if (response.empty) {
+      clubCollections.add([]);
+      councilCollections.add([]);
+      return;
+    }
+    clubCollections.add([
+      StudentGroupCollection.fromClubCollection(
+        StudentClubCollection(
+          title: 'Music',
+          clubs: [StudentClub(name: 'Student Music Initiative')],
+        ),
+      ),
+      StudentGroupCollection.fromClubCollection(
+        StudentClubCollection(
+          title: 'Technology',
+          clubs: [StudentClub(name: 'Robotics and Engineering')],
+        ),
+      ),
+    ]);
+    councilCollections.add([]);
   }
+
+  @override
+  Future<void> fetchStudentGroups(
+    bool forceRefresh, {
+    Language? language,
+  }) async {}
 }
 
 void main() {
@@ -175,10 +189,12 @@ void main() {
     addTearDown(() async {
       await news.news.close();
       await news.newsBySource.close();
+      await news.sources.close();
       await news.lastFetched.close();
       await movies.movies.close();
       await movies.lastFetched.close();
-      await clubs.collections.close();
+      await clubs.clubCollections.close();
+      await clubs.councilCollections.close();
       await clubs.suggestions.close();
     });
     final screen = switch (kind) {

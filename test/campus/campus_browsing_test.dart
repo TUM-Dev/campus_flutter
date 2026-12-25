@@ -9,12 +9,15 @@ import 'package:campus_flutter/base/networking/apis/tumdev/campus_backend.pb.dar
 import 'package:campus_flutter/base/routing/routes.dart';
 import 'package:campus_flutter/base/theme/light_theme.dart';
 import 'package:campus_flutter/base/theme/dark_theme.dart';
+import 'package:campus_flutter/campusComponent/model/student_group.dart';
 import 'package:campus_flutter/campusComponent/screen/campus_screen.dart';
 import 'package:campus_flutter/campusComponent/view/news/news_card_view.dart';
 import 'package:campus_flutter/campusComponent/view/news/news_widget_view.dart';
+import 'package:campus_flutter/campusComponent/viewmodel/events_viewmodel.dart';
 import 'package:campus_flutter/campusComponent/viewmodel/news_viewmodel.dart';
 import 'package:campus_flutter/campusComponent/viewmodel/movies_viewmodel.dart';
 import 'package:campus_flutter/campusComponent/viewmodel/student_club_viewmodel.dart';
+import 'package:protobuf/well_known_types/google/protobuf/timestamp.pb.dart';
 import 'package:campus_flutter/searchComponent/viewModels/search_viewmodel.dart';
 import 'package:campus_flutter/searchComponent/viewModels/searchableViewModels/news_search_viewmodel.dart';
 import 'package:campus_flutter/searchComponent/views/resultViews/news_search_result_view.dart';
@@ -48,7 +51,12 @@ class _Translations extends AssetLoader {
 
 class _News extends NewsViewModel {
   @override
-  Future<void> fetch(bool forcedRefresh) async {}
+  Future<void> fetch(bool forcedRefresh, {Language? language}) async {}
+}
+
+class _Events extends EventsViewModel {
+  @override
+  Future<void> fetch(bool forceRefresh, {Language? language}) async {}
 }
 
 class _Movies extends MovieViewModel {
@@ -62,6 +70,12 @@ class _Clubs extends StudentClubViewModel {
     bool forceRefresh,
     BuildContext context,
   ) async {}
+
+  @override
+  Future<void> fetchStudentGroups(
+    bool forceRefresh, {
+    Language? language,
+  }) async {}
 }
 
 void main() {
@@ -105,8 +119,24 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     final newsModel = _News();
+    final eventsModel = _Events();
     final movieModel = _Movies();
     final clubModel = _Clubs();
+    eventsModel.events.add([
+      Event(
+        title: 'Robotics Workshop',
+        startsAt: Timestamp.fromDateTime(DateTime.utc(2027, 5, 14, 16, 0)),
+        organizer: 'TUM Robotics',
+        location: 'MW 0001',
+      ),
+      Event(
+        title: 'Career Fair',
+        startsAt: Timestamp.fromDateTime(DateTime.utc(2027, 5, 15, 0, 0)),
+        dateOnly: true,
+        sourceTitle: 'TUM Events',
+      ),
+    ]);
+    eventsModel.sources.add([]);
     // Duplicate headlines intentionally exercise the displayed-list tap mapping.
     newsModel.news.add([
       News(
@@ -132,18 +162,23 @@ void main() {
       Movie(title: 'TU Film: Perfect Days'),
     ]);
     clubModel.suggestions.add([
-      StudentClub(name: 'Student Music Initiative'),
-      StudentClub(name: 'Robotics & Engineering'),
-      StudentClub(name: 'Campus Volunteers'),
+      StudentGroup.fromClub(StudentClub(name: 'Student Music Initiative')),
+      StudentGroup.fromClub(StudentClub(name: 'Robotics & Engineering')),
+      StudentGroup.fromClub(StudentClub(name: 'Campus Volunteers')),
     ]);
     addTearDown(() async {
       await newsModel.news.close();
       await newsModel.newsBySource.close();
+      await newsModel.sources.close();
       await newsModel.lastFetched.close();
+      await eventsModel.events.close();
+      await eventsModel.sources.close();
+      await eventsModel.lastFetched.close();
       await movieModel.movies.close();
       await movieModel.lastFetched.close();
       await clubModel.suggestions.close();
-      await clubModel.collections.close();
+      await clubModel.clubCollections.close();
+      await clubModel.councilCollections.close();
     });
     final router = GoRouter(
       routes: [
@@ -154,7 +189,16 @@ void main() {
             child: Scaffold(body: child),
           ),
         ),
-        for (final route in [networkImage, news, movies, studentClubs])
+        for (final route in [
+          networkImage,
+          events,
+          eventDetails,
+          news,
+          movies,
+          studentClubs,
+          studentGroups,
+          studentGroup,
+        ])
           GoRoute(
             path: route,
             builder: (context, state) =>
@@ -167,6 +211,7 @@ void main() {
       ProviderScope(
         overrides: [
           newsViewModel.overrideWithValue(newsModel),
+          eventsViewModel.overrideWithValue(eventsModel),
           movieViewModel.overrideWithValue(movieModel),
           studentClubViewModel.overrideWithValue(clubModel),
         ],
@@ -226,7 +271,7 @@ void main() {
           dark: config.$4,
         );
         expect(tester.takeException(), isNull);
-        expect(find.byType(CarouselView), findsNWidgets(3));
+        expect(find.byType(CarouselView), findsNWidgets(4));
         for (final carousel in tester.widgetList<CarouselView>(
           find.byType(CarouselView),
         )) {
@@ -364,9 +409,10 @@ void main() {
   ) async {
     final router = await pumpCampus(tester);
     for (final (index, destination) in [
-      (0, news),
-      (1, movies),
-      (2, studentClubs),
+      (0, events),
+      (1, news),
+      (2, movies),
+      (3, studentGroups),
     ]) {
       await tester.tap(find.byType(ActionChip).at(index));
       await tester.pumpAndSettle();

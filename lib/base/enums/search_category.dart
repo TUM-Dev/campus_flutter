@@ -1,6 +1,7 @@
 import 'package:campus_flutter/searchComponent/protocols/search_category_viewmodel.dart';
 import 'package:campus_flutter/searchComponent/viewModels/searchableViewModels/cafeteria_search_viewmodel.dart';
 import 'package:campus_flutter/searchComponent/viewModels/searchableViewModels/calendar_search_viewmodel.dart';
+import 'package:campus_flutter/searchComponent/viewModels/searchableViewModels/event_search_viewmodel.dart';
 import 'package:campus_flutter/searchComponent/viewModels/searchableViewModels/grades_search_viewmodel.dart';
 import 'package:campus_flutter/searchComponent/viewModels/searchableViewModels/lecture_search_viewmodel.dart';
 import 'package:campus_flutter/searchComponent/viewModels/searchableViewModels/movie_search_viewmodel.dart';
@@ -25,6 +26,7 @@ enum SearchCategory {
   grade,
   movie,
   news,
+  events,
   studentClub,
 }
 
@@ -48,6 +50,8 @@ extension SearchCategoryExtension on SearchCategory {
         return context.tr("movies");
       case SearchCategory.news:
         return context.tr("news");
+      case SearchCategory.events:
+        return context.tr("events");
       case SearchCategory.studyRoom:
         return context.tr("studyRooms");
       case SearchCategory.lectures:
@@ -59,7 +63,7 @@ extension SearchCategoryExtension on SearchCategory {
       case SearchCategory.rooms:
         return context.tr("rooms");
       case SearchCategory.studentClub:
-        return "Student Clubs";
+        return context.tr("studentGroups");
     }
   }
 
@@ -70,6 +74,7 @@ extension SearchCategoryExtension on SearchCategory {
       SearchCategory.cafeterias,
       SearchCategory.movie,
       SearchCategory.news,
+      SearchCategory.events,
       SearchCategory.studentClub,
     ];
   }
@@ -86,6 +91,8 @@ extension SearchCategoryExtension on SearchCategory {
         return movieSearchViewModel;
       case SearchCategory.news:
         return newsSearchViewModel;
+      case SearchCategory.events:
+        return eventSearchViewModel;
       case SearchCategory.studyRoom:
         return studyRoomSearchViewModel;
       case SearchCategory.lectures:

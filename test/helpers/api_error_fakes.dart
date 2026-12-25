@@ -76,5 +76,25 @@ class ErrorGrpcClient implements GrpcClient {
     CallOptions? options,
   }) => fail();
   @override
+  ResponseFuture<ListStudentGroupReply> listStudentGroup(
+    ListStudentGroupRequest request, {
+    CallOptions? options,
+  }) => fail();
+  @override
+  ResponseFuture<ListNewsSourcesReply> listNewsSources(
+    ListNewsSourcesRequest request, {
+    CallOptions? options,
+  }) => fail();
+  @override
+  ResponseFuture<ListEventsReply> listEvents(
+    ListEventsRequest request, {
+    CallOptions? options,
+  }) => fail();
+  @override
+  ResponseFuture<ListEventSourcesReply> listEventSources(
+    ListEventSourcesRequest request, {
+    CallOptions? options,
+  }) => fail();
+  @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

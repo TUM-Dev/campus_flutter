@@ -13,7 +13,8 @@ enum UserPreference {
   weekends(bool),
   hiddenCalendarEntries(bool),
   calendarSync(bool),
-  calendarTab(int);
+  calendarTab(int),
+  calendarCampusEvents(bool);
 
   final Type type;
 

@@ -39,6 +39,9 @@ class SettingsViewModel {
                   value as bool;
             case UserPreference.calendarSync:
               ref.read(syncCalendarWithDevice.notifier).state = value as bool;
+            case UserPreference.calendarCampusEvents:
+              ref.read(showCampusEventsInCalendar.notifier).state =
+                  value as bool;
             default:
               break;
           }
@@ -65,6 +68,8 @@ class SettingsViewModel {
         ref.read(showHiddenCalendarEntries.notifier).state = value as bool;
       case UserPreference.calendarSync:
         ref.read(syncCalendarWithDevice.notifier).state = value as bool;
+      case UserPreference.calendarCampusEvents:
+        ref.read(showCampusEventsInCalendar.notifier).state = value as bool;
       default:
         break;
     }
