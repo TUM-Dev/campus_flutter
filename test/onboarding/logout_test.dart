@@ -109,14 +109,18 @@ void main() {
       'saveWidgetData',
       'saveWidgetData',
       'updateWidget',
+      'updateWidget',
     ]);
     expect(writes[0].arguments, {'id': 'calendar', 'data': null});
     expect(writes[1].arguments, {'id': 'calendar_save', 'data': null});
-    expect(
-      calls.last.arguments['android'],
+    expect(writes.skip(2).map((call) => call.arguments['android']), [
       'widgets.calendar.CalendarWidgetProvider',
-    );
-    expect(calls.last.arguments['ios'], 'CalendarWidget');
+      'widgets.calendar.ExamCountdownWidgetProvider',
+    ]);
+    expect(writes.skip(2).map((call) => call.arguments['ios']), [
+      'CalendarWidget',
+      'ExamCountdownWidget',
+    ]);
   });
 
   for (final method in ['getWidgetData', 'saveWidgetData', 'updateWidget']) {

@@ -88,26 +88,46 @@ class CalendarViewModel {
   Future<void> updateHomeWidget(List<CalendarEvent> calendarEvents) async {
     if (TumOnlineConfig.isQuality) return;
 
-    await HomeWidget.saveWidgetData(
-      "calendar",
-      jsonEncode(
+    final now = DateTime.now();
+    final visible =
         calendarEvents
             .where(
-              (element) =>
-                  (element.isVisible ?? true) &&
-                  element.endDate.isAfter(DateTime.now()),
+              (event) =>
+                  event.isVisible != false &&
+                  !event.isCanceled &&
+                  event.endDate.isAfter(now),
             )
-            .toList(),
-      ),
-    );
+            .toList()
+          ..sort((a, b) => a.startDate.compareTo(b.startDate));
+
     await HomeWidget.saveWidgetData(
-      "calendar_save",
-      DateTime.now().toIso8601String(),
+      "calendar",
+      jsonEncode([
+        for (final event in visible)
+          {
+            ...event.toJson(),
+            "title": event.title ?? "",
+            "dtstart": event.startDate.toLocal().toIso8601String(),
+            "dtend": event.endDate.toLocal().toIso8601String(),
+            if (event.isExam) "isExam": true,
+          },
+      ]),
     );
-    await HomeWidget.updateWidget(
-      iOSName: "CalendarWidget",
-      androidName: "widgets.calendar.CalendarWidgetProvider",
-    );
+    await HomeWidget.saveWidgetData("calendar_save", now.toIso8601String());
+    await refreshHomeWidgets();
+  }
+
+  static Future<void> refreshHomeWidgets() async {
+    await Future.wait([
+      HomeWidget.updateWidget(
+        iOSName: "CalendarWidget",
+        androidName: "widgets.calendar.CalendarWidgetProvider",
+      ),
+      HomeWidget.updateWidget(
+        iOSName: "ExamCountdownWidget",
+        androidName: "widgets.calendar.ExamCountdownWidgetProvider",
+      ),
+    ]);
   }
 
   (CalendarEvent?, List<CalendarEvent>) getWidgetEvents() {

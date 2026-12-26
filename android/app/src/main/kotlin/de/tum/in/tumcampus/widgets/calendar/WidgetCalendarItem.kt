@@ -26,6 +26,7 @@ data class WidgetCalendarItem(
     val location: List<String>? = null,
     val color: Long? = null,
     val isVisible: Boolean? = null,
+    val isExam: Boolean = false,
     var isFirstOnDay: Boolean = false
 ) {
     fun getEventColor(context: Context): Int {

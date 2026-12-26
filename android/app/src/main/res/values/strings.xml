@@ -6,7 +6,16 @@
     <string name="calendar_widget">calendar Widget TUM</string>
     <string name="calendar_widget_select_lectures">Select lectures</string>
     <string name="calendar_widget_no_lectures">No lectures planned :)</string>
-    <string name="calendar_widget_old_data">This widget was last updated over 2 weeks ago.Open the application to update the data</string>
+    <string name="exam_countdown">Exam countdown</string>
+    <string name="exam_countdown_description">Days until your next exams.</string>
+    <string name="exam_countdown_empty">No upcoming exams</string>
+    <string name="exam_today">Today</string>
+    <plurals name="exam_days_left">
+        <item quantity="one">%d day</item>
+        <item quantity="other">%d days</item>
+    </plurals>
+    <string name="calendar_widget_no_data">Open the app to load your calendar.</string>
+    <string name="calendar_widget_old_data">This widget was last updated over 2 weeks ago. Open the application to update the data.</string>
     <string name="IN">in</string>
     <string name="MINUTES">minutes</string>
     <string name="just_now">moments ago</string>

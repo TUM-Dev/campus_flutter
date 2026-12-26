@@ -14,11 +14,15 @@ struct CalendarWidgetContent: View {
     var availableItems: Int
     var widgetFamily: WidgetFamily
     var events: [Date: [CalendarEntry]] = [:]
-    var updatedAt: Date
+    let updatedAt: Date?
+    let examsOnly: Bool
+    let isStale: Bool
     
-    init(entry: CalendarWidgetEntry) {
+    init(entry: CalendarWidgetEntry, examsOnly: Bool) {
+        self.examsOnly = examsOnly
+        self.isStale = entry.expiresAt <= .now
         self.widgetFamily = entry.size
-        self.updatedAt = entry.date
+        self.updatedAt = entry.updatedAt
         self.availableItems = CalendarWidgetContent.getAvailableItems(widgetFamily: entry.size)
         self.events = CalendarWidgetContent.groupEntriesByDate(entries: Array(entry.entries.prefix(availableItems)))
     }
@@ -32,34 +36,41 @@ struct CalendarWidgetContent: View {
     var body: some View {
         VStack {
             HStack {
-                Text(dateFormatter.string(from: Date()))
+                (examsOnly ? Text("Exam countdown") : Text(dateFormatter.string(from: Date())))
                     .fontWeight(.semibold)
                     .font(.callout)
                 Spacer()
-                Text(updatedAt.timeAgo != nil ? "\(updatedAt.timeAgo!) ago" : "moments ago")
-                    .font(.footnote)
+                if let age = updatedAt?.timeAgo {
+                    Text("\(age) ago").font(.footnote)
+                } else if updatedAt != nil {
+                    Text("moments ago").font(.footnote)
+                }
             }
             .padding(EdgeInsets(top: 8, leading: 0, bottom: 8, trailing: 0))
             .widgetAccentable(false)
             
-            if (events.isEmpty) {
+            if updatedAt == nil || isStale {
                 Spacer()
-                Text("No lectures planned :)")
-                    .font(.footnote)
-                    .padding()
-            } else if (Date().timeIntervalSince(updatedAt) > (14 * 24 * 60 * 60)) {
-                // 14 days * 24 hours * 60 minutes * 60 seconds
-                Spacer()
-                Text(widgetFamily != .systemSmall ? "This widget was last updated over 2 weeks ago.\nOpen the application to update the data" : "Open the application to update the widget")
+                (isStale
+                    ? Text("This widget was last updated over 2 weeks ago.\nOpen the application to update the data")
+                    : Text("Open the application to update the widget"))
                     .font(.footnote)
                     .multilineTextAlignment(.center)
+                    .padding()
+            } else if events.isEmpty {
+                Spacer()
+                (examsOnly ? Text("No upcoming exams") : Text("No lectures planned :)"))
+                    .font(.footnote)
                     .padding()
             } else {
                 ForEach(events.keys.sorted(), id: \.self) { eventDate in
                     ForEach((events[eventDate] ?? []).indices, id: \.self) { eventIndex in
                         let event = events[eventDate]![eventIndex]
-                        CalendarEventView(event: event, color: event.eventColor, isFirst: eventIndex == 0)
-                            .calendarWidgetContentPadding()
+                        CalendarEventView(
+                            event: event, color: event.eventColor, isFirst: eventIndex == 0,
+                            daysLeft: examsOnly ? event.daysUntilStart(from: .now) : nil
+                        )
+                        .calendarWidgetContentPadding()
                     }
                 }
             }

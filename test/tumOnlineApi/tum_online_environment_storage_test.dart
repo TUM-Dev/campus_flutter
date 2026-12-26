@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:campus_flutter/base/enums/user_preference.dart';
@@ -5,6 +6,7 @@ import 'package:campus_flutter/base/networking/base/rest_client.dart';
 import 'package:campus_flutter/base/networking/cache/cache.dart';
 import 'package:campus_flutter/base/networking/cache/cache_entry.dart';
 import 'package:campus_flutter/base/services/user_preferences_service.dart';
+import 'package:campus_flutter/calendarComponent/model/calendar_event.dart';
 import 'package:campus_flutter/calendarComponent/viewModels/calendar_viewmodel.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/services.dart';
@@ -41,7 +43,7 @@ void main() {
     },
   );
 
-  test('calendar updates publish the home widget only in production', () async {
+  test('only production publishes the calendar and exam widgets', () async {
     const channel = MethodChannel('home_widget');
     final calls = <MethodCall>[];
     final messenger =
@@ -52,14 +54,57 @@ void main() {
     });
     addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
 
-    await CalendarViewModel().updateHomeWidget([]);
+    final now = DateTime.now().toUtc();
+    CalendarEvent event(
+      String id,
+      int day, {
+      String? description = 'PRÜFUNGSTERMIN',
+      String status = 'CONFIRMED',
+    }) {
+      final start = now.add(Duration(days: day));
+      return CalendarEvent(
+        id: id,
+        status: status,
+        description: description,
+        startDate: start,
+        endDate: start.add(const Duration(hours: 1)),
+        locations: [],
+      );
+    }
+
+    await CalendarViewModel().updateHomeWidget([
+      event('exam', 2),
+      event('lecture', 1, description: null),
+      event('hidden', 3)..isVisible = false,
+      event('canceled', 4, status: 'CANCEL'),
+      event('past', -1),
+    ]);
+    if (quality) {
+      expect(calls, isEmpty);
+      return;
+    }
+
+    final writes = calls.where((call) => call.method == 'saveWidgetData');
+    expect(writes.map((call) => call.arguments['id']), [
+      'calendar',
+      'calendar_save',
+    ]);
+    final events = jsonDecode(writes.first.arguments['data']) as List;
+    expect(events.map((event) => event['nr']), ['lecture', 'exam']);
     expect(
-      calls
-          .where((call) => call.method != 'getWidgetData')
-          .map((call) => call.method),
-      quality ? isEmpty : ['saveWidgetData', 'saveWidgetData', 'updateWidget'],
+      events.where((event) => event['isExam'] == true).single['nr'],
+      'exam',
     );
-    if (quality) expect(calls, isEmpty);
+    expect(events.last['title'], '');
+    expect(
+      DateTime.parse(events.last['dtstart']),
+      now.add(const Duration(days: 2)).toLocal(),
+    );
+    final updates = calls.where((call) => call.method == 'updateWidget');
+    expect(updates.map((call) => call.arguments['ios']), [
+      'CalendarWidget',
+      'ExamCountdownWidget',
+    ]);
   });
 
   test(
