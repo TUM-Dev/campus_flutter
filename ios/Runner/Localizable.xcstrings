@@ -54,6 +54,26 @@
         }
       }
     },
+    "Days until your next exams." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tage bis zu Deinen nächsten Prüfungen."
+          }
+        }
+      }
+    },
+    "Exam countdown" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prüfungs-Countdown"
+          }
+        }
+      }
+    },
     "moments ago" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -81,6 +101,16 @@
         }
       }
     },
+    "No upcoming exams" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine anstehenden Prüfungen"
+          }
+        }
+      }
+    },
     "Open the application to update the widget" : {
       "localizations" : {
         "de" : {
@@ -97,6 +127,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dieses Widget wurde zuletzt vor über 2 Wochen aktualisiert.\nÖffne die Applikation, um die Daten zu aktualisieren"
+          }
+        }
+      }
+    },
+    "Today" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heute"
           }
         }
       }

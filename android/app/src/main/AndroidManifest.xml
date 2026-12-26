@@ -52,6 +52,18 @@
         </receiver>
 
         <receiver
+            android:name=".widgets.calendar.ExamCountdownWidgetProvider"
+            android:exported="false"
+            android:label="@string/exam_countdown">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/exam_countdown_widget_info" />
+        </receiver>
+
+        <receiver
             android:name="es.antonborri.home_widget.HomeWidgetBackgroundReceiver"
             android:exported="true">
             <intent-filter>

@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.res.ColorStateList
 import android.os.Build
+import android.view.View
 import android.widget.RemoteViews
 import android.widget.RemoteViewsService
 import de.tum.`in`.tumcampus.util.DateTimeUtils
@@ -11,35 +12,40 @@ import de.tum.`in`.tumcampus.R
 import de.tum.`in`.tumcampus.util.Const
 import es.antonborri.home_widget.HomeWidgetPlugin
 import kotlinx.serialization.json.Json
+import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
 import java.time.format.TextStyle
+import java.time.temporal.ChronoUnit
 import java.util.*
-import kotlin.collections.ArrayList
+
+internal const val EXAMS_ONLY = "examsOnly"
 
 class CalendarWidgetService : RemoteViewsService() {
 
     override fun onGetViewFactory(intent: Intent): RemoteViewsFactory {
-        return CalendarRemoteViewFactory(this.applicationContext)
+        return CalendarRemoteViewFactory(
+            applicationContext,
+            intent.getBooleanExtra(EXAMS_ONLY, false)
+        )
     }
 
     private class CalendarRemoteViewFactory(
-        private val applicationContext: Context
+        private val applicationContext: Context,
+        private val examsOnly: Boolean
     ) : RemoteViewsFactory {
-        private var calendarEvents: List<WidgetCalendarItem> = ArrayList()
+        private var calendarEvents: List<WidgetCalendarItem> = emptyList()
 
         override fun onCreate() {}
 
         override fun onDataSetChanged() {
             val widgetData = HomeWidgetPlugin.getData(applicationContext)
-            val data = widgetData.getString("calendar", null)
-            if (data != null) {
-                val json = Json { ignoreUnknownKeys = true }
-                calendarEvents = json.decodeFromString<Array<WidgetCalendarItem>>(data).asList()
-            }
-
-            calendarEvents.filter { widgetCalendarItem ->
-                widgetCalendarItem.endDate.isAfter(LocalDateTime.now())
+            val data = widgetData.getString("calendar", null) ?: "[]"
+            val json = Json { ignoreUnknownKeys = true }
+            val now = LocalDateTime.now()
+            calendarEvents = json.decodeFromString<List<WidgetCalendarItem>>(data).filter {
+                if (examsOnly) it.isExam && it.startDate.isAfter(now) else it.endDate.isAfter(now)
             }
 
             // Set isFirstOnDay flags
@@ -113,8 +119,19 @@ class CalendarWidgetService : RemoteViewsService() {
             // Setup event title
             remoteViews.setTextViewText(R.id.calendar_widget_event_title, currentItem.title)
 
+            if (examsOnly) {
+                val days = ChronoUnit.DAYS.between(LocalDate.now(), startTime.toLocalDate()).toInt()
+                val countdown = if (days == 0) {
+                    applicationContext.getString(R.string.exam_today)
+                } else {
+                    applicationContext.resources.getQuantityString(R.plurals.exam_days_left, days, days)
+                }
+                remoteViews.setTextViewText(R.id.calendar_widget_countdown, countdown)
+                remoteViews.setViewVisibility(R.id.calendar_widget_countdown, View.VISIBLE)
+            }
+
             // Setup event time
-            val formatter = DateTimeFormatter.ofPattern("hh:mm a")
+            val formatter = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
             val startTimeText = formatter.format(startTime)
             val endTimeText = formatter.format(currentItem.endDate)
             val eventTime = applicationContext.getString(
@@ -125,11 +142,10 @@ class CalendarWidgetService : RemoteViewsService() {
             remoteViews.setTextViewText(R.id.calendar_widget_event_time, eventTime)
 
             // Setup event location
-            if (currentItem.location?.isNotEmpty() == true) {
-                val locationText = currentItem.location.firstOrNull()
-                    ?: applicationContext.getString(R.string.unknown)
-                remoteViews.setTextViewText(R.id.calendar_widget_event_location, locationText)
-            }
+            remoteViews.setTextViewText(
+                R.id.calendar_widget_event_location,
+                currentItem.location?.firstOrNull()
+            )
 
             // Setup action to open calendar
             val fillInIntent = Intent().apply {

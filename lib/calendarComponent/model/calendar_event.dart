@@ -104,6 +104,9 @@ class CalendarEvent extends Searchable {
     return status == "CANCEL";
   }
 
+  bool get isExam =>
+      description?.toLowerCase().contains("prüfungstermin") ?? false;
+
   bool _isSameCalendarDay(DateTime left, DateTime right) {
     return left.year == right.year &&
         left.month == right.month &&
@@ -120,8 +123,7 @@ class CalendarEvent extends Searchable {
   }
 
   Color getColor() {
-    if (description != null &&
-        description!.toLowerCase().contains("prüfungstermin")) {
+    if (isExam) {
       return Colors.orange;
     } else if (color == null) {
       return primaryLightColor;

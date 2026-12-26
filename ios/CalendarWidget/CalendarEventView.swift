@@ -12,6 +12,15 @@ struct CalendarEventView: View {
     let event: CalendarEntry
     let color: Color
     let isFirst: Bool
+    let daysLeft: Int?
+
+    private func countdown(_ days: Int) -> Text {
+        if days == 0 { return Text("Today") }
+        let formatter = DateComponentsFormatter()
+        formatter.allowedUnits = [.day]
+        formatter.unitsStyle = .full
+        return Text(formatter.string(from: DateComponents(day: days)) ?? String(days))
+    }
     
     private var timeFormatter: DateFormatter {
         let formatter = DateFormatter()
@@ -33,15 +42,23 @@ struct CalendarEventView: View {
     
     var body: some View {
         HStack {
-            VStack(alignment: .leading) {
-                Text(dayNumberFormatter.string(from: event.startDate))
-                    .font(.caption)
-                    .fontWeight(.bold)
-                Text(monthNameFormatter.string(from: event.startDate).capitalized)
-                    .font(.caption)
+            if let daysLeft {
+                countdown(daysLeft)
+                    .font(.caption.bold())
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
+                    .frame(width: 56)
+            } else {
+                VStack(alignment: .leading) {
+                    Text(dayNumberFormatter.string(from: event.startDate))
+                        .font(.caption)
+                        .fontWeight(.bold)
+                    Text(monthNameFormatter.string(from: event.startDate).capitalized)
+                        .font(.caption)
+                }
+                .frame(width: 30)
+                .opacity(isFirst ? 1 : 0)
             }
-            .frame(width: 30)
-            .opacity(isFirst ? 1 : 0)
             
             VStack(alignment: .leading, spacing: 3) {
                 Text(event.title)
@@ -49,7 +66,9 @@ struct CalendarEventView: View {
                     .bold()
                     .lineLimit(1)
                 
-                let timeText = "\(timeFormatter.string(from: event.startDate)) - \(timeFormatter.string(from: event.endDate))"
+                let timeText = daysLeft == nil
+                    ? "\(timeFormatter.string(from: event.startDate)) - \(timeFormatter.string(from: event.endDate))"
+                    : event.startDate.formatted(.dateTime.day().month(.abbreviated).hour().minute())
                 
                 Group {
                     if (event.location.isEmpty == false) {

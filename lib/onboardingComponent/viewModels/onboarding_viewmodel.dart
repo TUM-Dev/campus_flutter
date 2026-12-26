@@ -149,10 +149,7 @@ class OnboardingViewModel {
     try {
       await HomeWidget.saveWidgetData("calendar", null);
       await HomeWidget.saveWidgetData("calendar_save", null);
-      await HomeWidget.updateWidget(
-        iOSName: "CalendarWidget",
-        androidName: "widgets.calendar.CalendarWidgetProvider",
-      );
+      await CalendarViewModel.refreshHomeWidgets();
     } on PlatformException catch (error, stack) {
       // A launcher widget failure must not interrupt signing out of the app.
       log(

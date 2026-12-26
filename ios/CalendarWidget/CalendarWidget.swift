@@ -9,12 +9,15 @@ import WidgetKit
 import SwiftUI
 
 struct Provider: TimelineProvider {
+    let examsOnly: Bool
+
     func placeholder(in context: Context) -> CalendarWidgetEntry {
-        CalendarWidgetEntry(
-            date: Date(),
+        let secondDate = Calendar.current.date(byAdding: .day, value: examsOnly ? 3 : 0, to: .now) ?? .now
+        return CalendarWidgetEntry(
+            updatedAt: .now,
             entries: [
                 CalendarEntry(id: "0", title: "Lineare Algebra für Informatik", status: "Test", startDate: Date.now, endDate: Date.now, location: ["Galileo Audimax"], color: nil),
-                CalendarEntry(id: "0", title: "Einführung in die Buchführung", status: "Test", startDate: Date.now, endDate: Date.now, location: ["Audimax"], color: nil)
+                CalendarEntry(id: "1", title: "Einführung in die Buchführung", status: "Test", startDate: secondDate, endDate: secondDate, location: ["Audimax"], color: nil)
             ],
             size: context.family
         )
@@ -32,44 +35,54 @@ struct Provider: TimelineProvider {
             do {
                 let decoder = JSONDecoder()
                 let dateFormatter = DateFormatter()
+                dateFormatter.locale = Locale(identifier: "en_US_POSIX")
                 dateFormatter.dateFormat = "yyyy-MM-dd'T'HH:mm:ss.SSS"
                 decoder.dateDecodingStrategy = .formatted(dateFormatter)
-                var entries = try decoder.decode([CalendarEntry].self, from: data)
-                entries = entries.filter({ $0.endDate > Date() })
-                let entry = CalendarWidgetEntry(date: dateFormatter.date(from: calendarSaved ?? "") ?? Date(), entries: entries, size: context.family)
+                let now = Date()
+                let entries = try decoder.decode([CalendarEntry].self, from: data).filter {
+                    examsOnly ? $0.isExam == true && $0.startDate > now : $0.endDate > now
+                }
+                let entry = CalendarWidgetEntry(
+                    updatedAt: dateFormatter.date(from: calendarSaved ?? ""),
+                    entries: entries,
+                    size: context.family
+                )
                 completion(entry)
             } catch {
-                completion(Entry(date: Date(), entries: [], size: context.family))
+                completion(Entry(updatedAt: nil, entries: [], size: context.family))
             }
         }
     }
     
     func getTimeline(in context: Context, completion: @escaping (Timeline<CalendarWidgetEntry>) -> ()) {
         getSnapshot(in: context) { (entry) in
-            let timeline = Timeline(entries: [entry], policy: .atEnd)
-            completion(timeline)
+            var policy: TimelineReloadPolicy = examsOnly ? .never : .atEnd
+            if examsOnly, entry.expiresAt > .now, let nextExam = entry.entries.first,
+               let midnight = Calendar.current.dateInterval(of: .day, for: .now)?.end {
+                policy = .after(min(midnight, nextExam.startDate, entry.expiresAt))
+            }
+            completion(Timeline(entries: [entry], policy: policy))
         }
     }
 }
 
 struct CalendarWidget: Widget {
-    let kind: String = "CalendarWidget"
+    var examsOnly = false
+    var kind: String { examsOnly ? "ExamCountdownWidget" : "CalendarWidget" }
     
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: kind, provider: Provider()) { entry in
+        StaticConfiguration(kind: kind, provider: Provider(examsOnly: examsOnly)) { entry in
+            let content = CalendarWidgetContent(entry: entry, examsOnly: examsOnly)
+                .widgetURL(URL(string: "tumCampusApp://message?homeWidget=calendar"))
             if #available(iOS 17.0, *) {
-                CalendarWidgetContent(entry: entry)
-                    .containerBackground(Color.widgetBackground, for: .widget)
-                    .widgetURL(URL(string: "tumCampusApp://message?homeWidget=calendar"))
+                content.containerBackground(Color.widgetBackground, for: .widget)
             } else {
-                CalendarWidgetContent(entry: entry)
-                    .background()
-                    .widgetURL(URL(string: "tumCampusApp://message?homeWidget=calendar"))
+                content.background()
             }
         }
         .supportedFamilies([.systemMedium, .systemLarge, .systemExtraLarge])
-        .configurationDisplayName("Calendar Widget")
-        .description("An Overview About Your Upcoming Events.")
+        .configurationDisplayName(examsOnly ? Text("Exam countdown") : Text("Calendar Widget"))
+        .description(examsOnly ? Text("Days until your next exams.") : Text("An Overview About Your Upcoming Events."))
     }
 }
 
@@ -77,7 +90,7 @@ struct CalendarWidget: Widget {
     CalendarWidget()
 } timeline: {
     CalendarWidgetEntry(
-        date: Date(),
+        updatedAt: .now,
         entries: [
             CalendarEntry(id: "3", title: "Lineare Algebra für Informatik", status: "Test", startDate: Date.now, endDate: Date.now, location: ["Galileo Audimax"], color: nil),
             CalendarEntry(id: "4", title: "Einführung in die Buchführung", status: "Test", startDate: Date.now, endDate: Date.now, location: ["Audimax"], color: nil),

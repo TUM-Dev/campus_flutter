@@ -12,5 +12,6 @@ import SwiftUI
 struct CalendarWidgetBundle: WidgetBundle {
     var body: some Widget {
         CalendarWidget()
+        CalendarWidget(examsOnly: true)
     }
 }

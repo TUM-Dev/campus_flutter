@@ -6,6 +6,15 @@
     <string name="calendar_widget">Calendar Widget TUM</string>
     <string name="calendar_widget_select_lectures">Vorlesungen auswählen</string>
     <string name="calendar_widget_no_lectures">Keine Vorlesungen geplant :)</string>
+    <string name="exam_countdown">Prüfungs-\u200BCountdown</string>
+    <string name="exam_countdown_description">Tage bis zu Deinen nächsten Prüfungen.</string>
+    <string name="exam_countdown_empty">Keine anstehenden Prüfungen</string>
+    <string name="exam_today">Heute</string>
+    <plurals name="exam_days_left">
+        <item quantity="one">%d Tag</item>
+        <item quantity="other">%d Tage</item>
+    </plurals>
+    <string name="calendar_widget_no_data">Öffne die App, um Deinen Kalender zu laden.</string>
     <string name="calendar_widget_old_data">Dieses Widget wurde zuletzt vor über 2 Wochen aktualisiert. Öffne die Applikation, um die Daten zu aktualisieren</string>
     <string name="IN">in</string>
     <string name="MINUTES">Minuten</string>

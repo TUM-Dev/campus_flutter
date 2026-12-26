@@ -18,15 +18,10 @@ object DateTimeSerializer : KSerializer<LocalDateTime> {
     }
 
     override fun deserialize(decoder: Decoder): LocalDateTime {
-        return LocalDateTime.parse(decoder.decodeString(), formatter)
+        return LocalDateTime.parse(decoder.decodeString())
     }
 
     fun deserializeStringToDate(dateString: String?): LocalDateTime? {
-        return try {
-            val formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSSSSS")
-            LocalDateTime.parse(dateString, formatter)
-        } catch (_: Exception) {
-            null
-        }
+        return dateString?.let { runCatching { LocalDateTime.parse(it) }.getOrNull() }
     }
 }

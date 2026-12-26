@@ -14,14 +14,15 @@ import es.antonborri.home_widget.HomeWidgetLaunchIntent
 import es.antonborri.home_widget.HomeWidgetProvider
 import java.time.LocalDate
 import java.time.LocalDateTime
-import java.time.Period
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.time.format.TextStyle
 import java.util.Locale
 import androidx.core.net.toUri
 
-class CalendarWidgetProvider : HomeWidgetProvider() {
+class ExamCountdownWidgetProvider : CalendarWidgetProvider(examsOnly = true)
+
+open class CalendarWidgetProvider(private val examsOnly: Boolean = false) : HomeWidgetProvider() {
     override fun onUpdate(
         context: Context,
         appWidgetManager: AppWidgetManager,
@@ -43,37 +44,47 @@ class CalendarWidgetProvider : HomeWidgetProvider() {
         // Instantiate the RemoteViews object for the app widget layout.
         val remoteViews = RemoteViews(context.packageName, R.layout.calendar_widget)
 
-        // Set formatted date in the header
-        val localDate = LocalDate.now()
-        val dateFormatter =
-            DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(Locale.getDefault())
-        val date = localDate.format(dateFormatter)
-        val weekday = localDate.dayOfWeek.getDisplayName(TextStyle.FULL, Locale.getDefault())
-        remoteViews.setTextViewText(R.id.calendar_widget_date, "$weekday, $date")
+        val header = if (examsOnly) {
+            remoteViews.setTextViewText(
+                R.id.empty_list_item,
+                context.getString(R.string.exam_countdown_empty)
+            )
+            context.getString(R.string.exam_countdown)
+        } else {
+            val today = LocalDate.now()
+            val date = today.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM))
+            val weekday = today.dayOfWeek.getDisplayName(TextStyle.FULL, Locale.getDefault())
+            "$weekday, $date"
+        }
+        remoteViews.setTextViewText(R.id.calendar_widget_date, header)
 
         // Set last saved date in the header
         val lastSaved = widgetData.getString("calendar_save", null)
         val lastSavedDate = DateTimeSerializer.deserializeStringToDate(lastSaved)
-        val lastSavedDateString = (lastSavedDate ?: LocalDateTime.now()).timeAgo(context)
-        remoteViews.setTextViewText(R.id.calendar_widget_updated_on, lastSavedDateString)
+        remoteViews.setTextViewText(R.id.calendar_widget_updated_on, lastSavedDate?.timeAgo(context))
 
-        if (lastSavedDate != null && Period.between(
-                LocalDate.now(),
-                lastSavedDate.toLocalDate(),
-            ).days < 14
-        ) {
+        if (lastSavedDate != null && lastSavedDate.isAfter(LocalDateTime.now().minusDays(14))) {
             // Set up the intent that starts the calendarWidgetService
             val intent = Intent(context, CalendarWidgetService::class.java)
             intent.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
+            intent.putExtra(EXAMS_ONLY, examsOnly)
             intent.data = intent.toUri(Intent.URI_INTENT_SCHEME).toUri()
             remoteViews.setRemoteAdapter(R.id.calendar_widget_listview, intent)
 
             // The empty view is displayed when the collection has no items.
             // It should be in the same layout used to instantiate the RemoteViews
             // object above.
+            remoteViews.setViewVisibility(R.id.calendar_widget_listview, View.VISIBLE)
             remoteViews.setEmptyView(R.id.calendar_widget_listview, R.id.empty_list_item)
             remoteViews.setViewVisibility(R.id.old_data_item, View.INVISIBLE)
         } else {
+            val message = if (lastSavedDate == null) {
+                R.string.calendar_widget_no_data
+            } else {
+                R.string.calendar_widget_old_data
+            }
+            remoteViews.setTextViewText(R.id.old_data_item, context.getString(message))
+            remoteViews.setViewVisibility(R.id.empty_list_item, View.GONE)
             remoteViews.setViewVisibility(R.id.old_data_item, View.VISIBLE)
             remoteViews.setViewVisibility(R.id.calendar_widget_listview, View.INVISIBLE)
         }
@@ -84,6 +95,7 @@ class CalendarWidgetProvider : HomeWidgetProvider() {
             "tumCampusApp://message?homeWidget=calendar".toUri()
         )
         remoteViews.setOnClickPendingIntent(R.id.calendar_widget, pendingIntentWithData)
+        remoteViews.setPendingIntentTemplate(R.id.calendar_widget_listview, pendingIntentWithData)
 
         // Instruct the widget manager to update the widget
         appWidgetManager.updateAppWidget(appWidgetId, remoteViews)

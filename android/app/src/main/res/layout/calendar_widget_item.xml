@@ -58,16 +58,32 @@
         android:orientation="vertical"
         android:padding="@dimen/material_small_padding">
 
-        <TextView
-            android:id="@+id/calendar_widget_event_title"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:ellipsize="end"
-            android:maxLines="1"
-            android:textColor="@android:color/white"
-            android:textStyle="bold"
-            tools:text="test title" />
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/calendar_widget_event_title"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textColor="@android:color/white"
+                android:textStyle="bold"
+                tools:text="test title" />
+
+            <TextView
+                android:id="@+id/calendar_widget_countdown"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/material_small_padding"
+                android:textColor="@android:color/white"
+                android:textStyle="bold"
+                android:visibility="gone"
+                tools:text="3 days" />
+        </LinearLayout>
 
         <LinearLayout
             android:layout_width="match_parent"
